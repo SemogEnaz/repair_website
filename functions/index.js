@@ -30,6 +30,7 @@ const allowedModels = new Set([
   "16 Plus",
   "16 Pro",
   "16 Pro Max",
+  "17e", "17", "17 Pro", "17 Pro Max",
 ]);
 const allowedServices = new Set(["screen", "battery", "back glass", "housing", "charge port"]);
 const maxRepairPrice = 3000;

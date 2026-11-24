@@ -1,3 +1,5 @@
+import { shallowRef } from 'vue'
+
 export const REPAIR_SERVICE = Object.freeze({
   SCREEN: 'screen',
   BATTERY: 'battery',
@@ -13,14 +15,15 @@ export const SUPPORTED_MODELS = Object.freeze([
   '14', '14 Plus', '14 Pro', '14 Pro Max',
   '15', '15 Plus', '15 Pro', '15 Pro Max',
   '16e', '16', '16 Plus', '16 Pro', '16 Pro Max',
+  '17e', '17', '17 Pro', '17 Pro Max'
 ])
 
 export const REPAIR_TIME_MINUTES = Object.freeze({
-  [REPAIR_SERVICE.SCREEN]: 30,
-  [REPAIR_SERVICE.BATTERY]: 30,
+  [REPAIR_SERVICE.SCREEN]: 40,
+  [REPAIR_SERVICE.BATTERY]: 40,
   [REPAIR_SERVICE.BACK_GLASS]: 75,
   [REPAIR_SERVICE.HOUSING]: 120,
-  [REPAIR_SERVICE.CHARGE_PORT]: 40,
+  [REPAIR_SERVICE.CHARGE_PORT]: 60,
 })
 
 const PRICE_QUALITY = Object.freeze({
@@ -28,44 +31,35 @@ const PRICE_QUALITY = Object.freeze({
   PREMIUM: 'premium',
 })
 
-const DEFAULT_REPAIR_PRICES = Object.freeze({
-  [REPAIR_SERVICE.SCREEN]: Object.freeze({
-    [PRICE_QUALITY.BUDGET]: 80,
-    [PRICE_QUALITY.PREMIUM]: 120,
-  }),
-  [REPAIR_SERVICE.BATTERY]: Object.freeze({
-    [PRICE_QUALITY.BUDGET]: 80,
-    [PRICE_QUALITY.PREMIUM]: 100,
-  }),
-  [REPAIR_SERVICE.HOUSING]: 150,
-  [REPAIR_SERVICE.CHARGE_PORT]: 120,
-})
+// Build-time prices for prerendering and local development. A loaded database
+// catalogue replaces this snapshot entirely, so removed repairs stay unavailable.
+const basePrices = { screen: [80, 120], battery: [80, 100], housing: 150, 'charge port': 120 }
+const rearGlassPrices = { ...basePrices, 'back glass': 100, housing: 120 }
+const series16 = { ...rearGlassPrices, screen: [90, 150], battery: [90, 120] }
+const snapshot = Object.fromEntries(SUPPORTED_MODELS.map(model => {
+  const key = normalizeModelName(model)
+  let prices = basePrices
+  if (key.startsWith('16') || key.startsWith('17')) {
+    const variant = key.slice(2)
+    const housing = { e: 180, '': 200, plus: 220, pro: 250, promax: 250 }
+    prices = { ...series16, housing: housing[variant] }
+    if (variant === 'promax') prices = { ...prices, screen: [100, 200], battery: [90, 150] }
+  } else if (key.startsWith('15') || ['14', '14plus'].includes(key)) prices = rearGlassPrices
+  return [key, prices]
+}))
+const catalogue = shallowRef(snapshot)
 
-const REAR_REPAIR_PRICES_14_15 = { 'back glass': 100, housing: 120 }
-const IPHONE_16_PRICES = {
-  screen: { budget: 90, premium: 150 },
-  battery: { budget: 90, premium: 120 },
-  'back glass': 100,
+export function loadRepairRates(rows) {
+  const prices = {}
+  for (const { model, service, budget, premium } of rows) {
+    if (!SUPPORTED_MODELS.includes(model) || !Object.values(REPAIR_SERVICE).includes(service)) continue
+    if (![budget, premium].every(value => Number.isInteger(value) && value > 0)) continue
+    const key = normalizeModelName(model)
+    prices[key] ??= {}
+    prices[key][service] = [budget, premium]
+  }
+  catalogue.value = prices
 }
-
-const MODEL_PRICE_OVERRIDES = Object.freeze({
-  '14': REAR_REPAIR_PRICES_14_15,
-  '14plus': REAR_REPAIR_PRICES_14_15,
-  '15': REAR_REPAIR_PRICES_14_15,
-  '15plus': REAR_REPAIR_PRICES_14_15,
-  '15pro': REAR_REPAIR_PRICES_14_15,
-  '15promax': REAR_REPAIR_PRICES_14_15,
-  '16e': { ...IPHONE_16_PRICES, housing: 180 },
-  '16': { ...IPHONE_16_PRICES, housing: 200 },
-  '16plus': { ...IPHONE_16_PRICES, housing: 220 },
-  '16pro': { ...IPHONE_16_PRICES, housing: 250 },
-  '16promax': {
-    ...IPHONE_16_PRICES,
-    screen: { budget: 100, premium: 180 },
-    battery: { budget: 90, premium: 150 },
-    housing: 250,
-  },
-})
 
 const BUNDLE_DISCOUNTS = Object.freeze([
   {
@@ -150,7 +144,6 @@ export function getRepairPriceRange(service, isPremium = false) {
     .map((model) => calculateRepairPrice({
       model, services: [service], selectedServices: [true], isPremium,
     }))
-    .filter((price) => price > 0)
 
   return prices.length ? { min: Math.min(...prices), max: Math.max(...prices) } : null
 }
@@ -178,45 +171,12 @@ function normalizeServiceName(value) {
 }
 
 function getModelRepairPrices(model) {
-  const modelKey = normalizeModelName(model)
-  return mergeRepairPrices(DEFAULT_REPAIR_PRICES, MODEL_PRICE_OVERRIDES[modelKey])
-}
-
-function mergeRepairPrices(defaultPrices, overridePrices = {}) {
-  const mergedPrices = { ...defaultPrices }
-
-  Object.entries(overridePrices).forEach(([service, overridePrice]) => {
-    const defaultPrice = mergedPrices[service]
-
-    if (isObject(defaultPrice) && isObject(overridePrice)) {
-      mergedPrices[service] = {
-        ...defaultPrice,
-        ...overridePrice,
-      }
-      return
-    }
-
-    mergedPrices[service] = overridePrice
-  })
-
-  return mergedPrices
+  return model ? catalogue.value[normalizeModelName(model)] ?? {} : basePrices
 }
 
 function getServicePrice(prices, service, quality) {
-  const servicePrice = prices[service]
-
-  if (typeof servicePrice === 'number') return toValidPrice(servicePrice)
-
-  if (isObject(servicePrice)) {
-    return toValidPrice(
-      servicePrice[quality] ??
-        servicePrice.standard ??
-        servicePrice[PRICE_QUALITY.BUDGET] ??
-        servicePrice[PRICE_QUALITY.PREMIUM],
-    )
-  }
-
-  return 0
+  const price = prices[service]
+  return Array.isArray(price) ? price[quality === PRICE_QUALITY.PREMIUM ? 1 : 0] : price
 }
 
 function getBundleDiscount(selectedSet) {
@@ -238,16 +198,4 @@ function applyBundlePriceFloors(total, selectedSet, quality) {
 
 function hasAllServices(selectedSet, services) {
   return services.every((service) => selectedSet.has(service))
-}
-
-function toValidPrice(value) {
-  const price = Number(value)
-
-  if (!Number.isFinite(price) || price < 0) return 0
-
-  return price
-}
-
-function isObject(value) {
-  return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
 }

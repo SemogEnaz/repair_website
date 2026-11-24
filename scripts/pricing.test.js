@@ -51,7 +51,7 @@ test('iPhone 16 models offer the listed single repairs in both parts qualities',
     ['16', 90, 150, 90, 120, 200],
     ['16 Plus', 90, 150, 90, 120, 220],
     ['16 Pro', 90, 150, 90, 120, 250],
-    ['16 Pro Max', 100, 180, 90, 150, 250],
+    ['16 Pro Max', 100, 200, 90, 150, 250],
   ]
   for (const [model, screen, premiumScreen, battery, premiumBattery, housing] of cases) {
     assert.ok(SUPPORTED_MODELS.includes(model), model)

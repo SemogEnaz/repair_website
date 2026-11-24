@@ -30,7 +30,7 @@ test('WhatsApp includes the same repair estimate, quality and time without addin
   const url = new URL(getRepairWhatsAppUrl(details))
   const message = url.searchParams.get('text')
   assert.equal(url.origin + url.pathname, 'https://wa.me/61411969004')
-  for (const expected of ['iPhone 15', 'screen + battery', 'Premium', '$220 AUD', '30 mins']) {
+  for (const expected of ['iPhone 15', 'screen + battery', 'Premium', '$220 AUD', '40 mins']) {
     assert.ok(message.includes(expected), expected)
   }
   assert.ok(!message.includes(details.phone))
@@ -41,7 +41,7 @@ test('WhatsApp includes the same repair estimate, quality and time without addin
 test('repair times agree for single repairs, overlap, unavailable services and empty selections', () => {
   assert.equal(calculateRepairTime(quote(['back glass'])), 75)
   assert.equal(formatRepairTime(75), '1 hr 15 mins')
-  assert.equal(calculateRepairTime(quote(['screen', 'battery'])), 30)
+  assert.equal(calculateRepairTime(quote(['screen', 'battery'])), 40)
   assert.equal(calculateRepairTime(quote(['housing', 'battery'])), 120)
   assert.equal(calculateRepairTime(quote(['back glass'], false, '11')), 0)
   assert.equal(calculateRepairTime(quote(['screen'], false, '')), 0)

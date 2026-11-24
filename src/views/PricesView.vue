@@ -36,7 +36,7 @@
 				</table>
 			</div>
 			<p class="tech-muted text-sm mt-4">
-				Glass-only back repairs are available for iPhone 14, 14 Plus and all listed iPhone 15 and 16 models.
+				Glass-only back repairs are available for iPhone 14, 14 Plus and all listed iPhone 15, 16 and 17 models.
 				Other listed models may need a housing replacement. Contact us for a quote if
 				your repair is not available in the calculator.
 			</p>
@@ -48,7 +48,7 @@
 		<section class="tech-card p-6 mt-5">
 			<h2 class="text-xl font-bold">Which iPhone models can I select?</h2>
 			<p class="tech-muted mt-3">
-				The calculator includes iPhone 11 through 16, including iPhone 16e and available Mini,
+				The calculator includes iPhone 11 through 17, including iPhone 16e and available Mini,
 				Plus, Pro and Pro Max variants. If your model is not listed, contact us to check
 				whether we can source the part and quote the repair.
 			</p>
@@ -59,6 +59,7 @@
 	</main>
 </template>
 <script setup>
+import { computed } from 'vue'
 import Calculator from '@/components/HomePage/Calculator.vue'
 import { getRepairPriceRange, REPAIR_SERVICE } from '@/utils/pricing.js'
 import { services } from '@/data/services.js'
@@ -67,13 +68,13 @@ function formatRange(range) {
 	return range.min === range.max ? `$${range.min}` : `$${range.min}–$${range.max}`
 }
 // Derive every row from supported models, including both quality options.
-const estimates = [...services, { key: REPAIR_SERVICE.HOUSING, label: 'iPhone housing replacement' }].map((service) => {
-	const budget = formatRange(getRepairPriceRange(service.key))
+const estimates = computed(() => [...services, { key: REPAIR_SERVICE.HOUSING, label: 'iPhone housing replacement' }].map((service) => {
+	const budget = formatRange(getRepairPriceRange(service.key, false))
 	const premium = formatRange(getRepairPriceRange(service.key, true))
 	return {
 		label: service.label,
 		path: service.path,
 		price: budget === premium ? budget : `${budget} budget / ${premium} premium`,
 	}
-})
+}))
 </script>
