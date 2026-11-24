@@ -5,7 +5,7 @@
 			<p class="tech-muted text-xs text-center">Estimated time: {{ formattedTime }}</p>
 		</template>
 		<p v-else class="tech-muted text-sm text-center py-4">
-			Select your model and repair to see an estimate.
+			{{ quote.model && !quote.services.length ? 'Pricing available on request.' : 'Select your model and repair to see an estimate.' }}
 		</p>
 	</div>
 </template>

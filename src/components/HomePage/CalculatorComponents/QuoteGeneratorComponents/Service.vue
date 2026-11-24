@@ -13,12 +13,18 @@
       ]"
     >
       <span class="service-label" :class="{
-        'has-premium-feature': quote.isPremium && option.premiumFeature,
+        'has-premium-feature': option.value !== REPAIR_SERVICE.SCREEN && option.featureVisible && option.premiumFeature,
         'max-sm:translate-x-1': option.sharesRow && option.value === REPAIR_SERVICE.BACK_GLASS,
         'max-sm:-translate-x-1': option.sharesRow && option.value === REPAIR_SERVICE.HOUSING,
       }">
         <span>{{ option.label }}</span>
-        <span v-if="option.premiumFeature" class="premium-feature" :aria-hidden="!quote.isPremium">
+        <span v-if="option.value === REPAIR_SERVICE.SCREEN" class="screen-tag"
+          :class="{ oled: option.premiumFeature === '(OLED)', empty: !option.premiumFeature }">
+          <Transition name="fade" mode="out-in">
+            <span v-if="option.premiumFeature" :key="option.premiumFeature">{{ option.premiumFeature }}</span>
+          </Transition>
+        </span>
+        <span v-else-if="option.premiumFeature" class="premium-feature" :aria-hidden="!option.featureVisible">
           <span class="premium-feature-clip">
             <span class="premium-feature-text">{{ option.premiumFeature }}</span>
           </span>
@@ -54,7 +60,8 @@ const options = computed(() =>
     value: service,
     sharesRow: hasRearRepairPair.value &&
       (service === REPAIR_SERVICE.BACK_GLASS || service === REPAIR_SERVICE.HOUSING),
-    premiumFeature: premiumFeatures.value[service],
+    premiumFeature: service === REPAIR_SERVICE.SCREEN && !quote.value.isPremium ? '(LCD)' : premiumFeatures.value[service],
+    featureVisible: service === REPAIR_SERVICE.SCREEN || (quote.value.isPremium && premiumFeatures.value[service]),
     position: index,
   }))
 );
@@ -80,6 +87,7 @@ const toggleService = (index) => {
 
 <style lang="css" scoped>
 .service-label {
+  --indicator-gap: 0.35rem;
   display: inline-flex;
   align-items: baseline;
   justify-content: center;
@@ -91,6 +99,21 @@ const toggleService = (index) => {
   transform: translateX(6px);
   transition-delay: 0ms;
 }
+
+/* The centred inline group moves Screen as the tag grows or shrinks. */
+.screen-tag {
+  display: inline-flex;
+  justify-content: flex-start;
+  width: 3.3em;
+  margin-left: var(--indicator-gap);
+  font-size: .75em;
+  font-weight: 400;
+  opacity: .65;
+  white-space: nowrap;
+  transition: width 400ms ease-in-out, margin 400ms ease-in-out;
+}
+.screen-tag.oled { width: 4.2em; }
+.screen-tag.empty { width: 0; margin-left: 0; }
 
 .premium-feature {
   display: inline-grid;
@@ -107,7 +130,7 @@ const toggleService = (index) => {
 
 .premium-feature-text {
   display: block;
-  padding-left: 0.35rem;
+  padding-left: var(--indicator-gap);
   opacity: 0;
   transform: translateY(0.65em);
   white-space: nowrap;
@@ -127,6 +150,8 @@ const toggleService = (index) => {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .screen-tag,
+  .screen-tag > span,
   .service-label,
   .premium-feature,
   .premium-feature-text {

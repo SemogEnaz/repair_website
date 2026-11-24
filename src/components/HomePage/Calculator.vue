@@ -26,10 +26,11 @@
         </fieldset>
 
         <!-- Selected services summary -->
+        <RouterLink v-if="quote.model && !quote.services.length" to="/contact" class="tech-button py-2">Contact us for iPhone {{ quote.model }} pricing</RouterLink>
         <ServiceSummary :quote="quote"/>
 
         <!-- Contact form information -->
-		 <SubmitQuoteTelegram :quote="quote" :Alert="(...args) => alertRef?.trigger(...args)" @submitting="isSubmitting = $event"/>
+		 <SubmitQuoteTelegram v-if="!quote.model || quote.services.length" :quote="quote" :Alert="(...args) => alertRef?.trigger(...args)" @submitting="isSubmitting = $event"/>
 
       </div>
 
@@ -74,11 +75,12 @@ const quote = ref({
   time: '',
 });
 
-watch(() => quote.value.model, (model) => {
+
+watch(() => [quote.value.model, ...getAvailableRepairServices(quote.value.model)].join('|'), () => {
+  const services = getAvailableRepairServices(quote.value.model)
   const selected = new Set(
     quote.value.services.filter((_, index) => quote.value.selectedServices[index]),
   )
-  const services = getAvailableRepairServices(model)
   quote.value = {
     ...quote.value,
     services,
