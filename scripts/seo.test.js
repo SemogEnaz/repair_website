@@ -1,14 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile, access } from 'node:fs/promises'
-import { pages, pageForPath, renderHead } from '../src/utils/seo.js'
+import { pages, pageForPath } from '../src/data/pages.js'
+import { renderHead } from '../src/utils/seo.js'
 import { services } from '../src/data/services.js'
 import { modelsForService } from '../src/utils/repairQuote.js'
 import { formatRepairTime, getRepairPriceRange, REPAIR_TIME_MINUTES } from '../src/utils/pricing.js'
 import { business } from '../src/data/business.js'
 
-const htmlFor = (page) =>
-	readFile(`dist${page.path}index.html`, 'utf8')
+const htmlFor = (page) => readFile(`dist${page.path}index.html`, 'utf8')
 
 test('built pages expose unique metadata, visible content and consistent local schema without JavaScript', async () => {
 	const titles = new Set()
@@ -98,9 +98,15 @@ test('metadata escapes markup and JSON-LD cannot terminate its script', () => {
 test('price page never advertises unavailable back-glass repairs as free and shows both battery options', async () => {
 	const html = await htmlFor({ path: '/repair-prices/' })
 	const table = html.split('<tbody>')[1].split('</tbody>')[0]
-	assert.ok(!table.includes('$0'), 'Public price table must not quote an unavailable repair at zero')
+	assert.ok(
+		!table.includes('$0'),
+		'Public price table must not quote an unavailable repair at zero',
+	)
 	assert.match(table, /iPhone back glass repair[\s\S]*?\$120/)
-	assert.match(table, /iPhone battery replacement[\s\S]*?\$100–\$110 budget \/ \$120–\$170 premium/)
+	assert.match(
+		table,
+		/iPhone battery replacement[\s\S]*?\$100–\$110 budget \/ \$120–\$170 premium/,
+	)
 	assert.ok(table.includes('iPhone housing replacement'))
 	assert.ok(table.includes('$140–$270'))
 })
@@ -111,6 +117,17 @@ test('home page presents the calculator before contact and replaces the empty ze
 	assert.ok(html.includes('Select your model and repair to see an estimate.'))
 	assert.ok(!html.includes('Time: 0 mins'))
 	assert.ok(html.includes('12-month repair warranty'))
+})
+
+test('calculator fallback stays readable without JavaScript and hydrates as text', async () => {
+	for (const page of pages.filter(
+		({ name, key }) => name === 'home' || name === 'prices' || key,
+	)) {
+		const html = await htmlFor(page)
+		const fallback = html.match(/<noscript>([^<]+)<\/noscript>/)?.[1]
+		assert.ok(fallback?.includes(business.displayPhone), page.path)
+		assert.ok(html.includes(`href="tel:${business.phone}"`), page.path)
+	}
 })
 
 test('legacy URLs resolve to each canonical directory without a catch-all or redirect loop', async () => {
@@ -142,9 +159,14 @@ test('service pages show current estimates, compatible models and a phone link b
 		const time = formatRepairTime(REPAIR_TIME_MINUTES[service.key])
 		assert.ok(body.includes('$' + getRepairPriceRange(service.key).min + '</dd>'), service.path)
 		assert.ok(body.includes(time + '</dd>'), service.path)
-		assert.ok(service.sections.some(({ text }) => text.includes(time)), service.path)
+		assert.ok(
+			service.sections.some(({ text }) => text.includes(time)),
+			service.path,
+		)
 		assert.ok(body.includes('Select your iPhone model'))
-		const models = [...body.matchAll(/<option[^>]*>iPhone ([^<]+)<\/option>/g)].map((match) => match[1])
+		const models = [...body.matchAll(/<option[^>]*>iPhone ([^<]+)<\/option>/g)].map(
+			(match) => match[1],
+		)
 		assert.deepEqual(models, modelsForService(service.key))
 		assert.ok(body.includes('href="tel:' + business.phone + '"'))
 		assert.ok(!body.includes('Get a repair estimate</a>'))

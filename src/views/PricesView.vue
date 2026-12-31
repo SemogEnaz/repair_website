@@ -1,6 +1,6 @@
 <template>
 	<main id="main-content" class="p-5">
-		<Calculator heading-tag="h1" />
+		<RepairCalculator heading-tag="h1" />
 		<section class="tech-panel mt-5 p-6">
 			<h2 class="text-2xl font-bold">iPhone repair prices in Clayton</h2>
 			<p class="tech-muted mt-4">
@@ -25,9 +25,12 @@
 							class="border-b border-slate-700"
 						>
 							<th scope="row" class="py-3 pr-4 font-normal">
-								<RouterLink v-if="item.path" :to="item.path" class="text-blue-300 underline">{{
-									item.label
-								}}</RouterLink>
+								<RouterLink
+									v-if="item.path"
+									:to="item.path"
+									class="text-blue-300 underline"
+									>{{ item.label }}</RouterLink
+								>
 								<span v-else>{{ item.label }}</span>
 							</th>
 							<td class="py-3">{{ item.price }}</td>
@@ -36,31 +39,30 @@
 				</table>
 			</div>
 			<p class="tech-muted text-sm mt-4">
-				Glass-only back repairs are available for iPhone 14, 14 Plus and all listed iPhone 15, 16 and 17 models.
-				Other listed models may need a housing replacement. Contact us for a quote if
-				your repair is not available in the calculator.
+				Glass-only back repairs are available for iPhone 14, 14 Plus and all listed iPhone
+				15, 16 and 17 models. Other listed models may need a housing replacement. Contact us
+				for a quote if your repair is not available in the calculator.
 			</p>
 			<p class="tech-soft text-sm mt-4">
-				Extra damage or a different model may change your quote. The calculator can
-				estimate multiple repairs together.
+				Extra damage or a different model may change your quote. The calculator can estimate
+				multiple repairs together.
 			</p>
 		</section>
 		<section class="tech-card p-6 mt-5">
 			<h2 class="text-xl font-bold">Which iPhone models can I select?</h2>
 			<p class="tech-muted mt-3">
-				The calculator includes iPhone 11 through 17, including iPhone 16e and available Mini,
-				Plus, Pro and Pro Max variants. If your model is not listed, contact us to check
-				whether we can source the part and quote the repair.
+				The calculator includes iPhone 11 through 17, including iPhone 16e and available
+				Mini, Plus, Pro and Pro Max variants. If your model is not listed, contact us to
+				check whether we can source the part and quote the repair.
 			</p>
-			<RouterLink to="/contact/" class="inline-block text-blue-300 underline mt-3"
+			<RouterLink :to="{ name: 'contact' }" class="inline-block text-blue-300 underline mt-3"
 				>Ask about your iPhone model</RouterLink
 			>
 		</section>
 	</main>
 </template>
 <script setup>
-import { computed } from 'vue'
-import Calculator from '@/components/HomePage/Calculator.vue'
+import RepairCalculator from '@/components/quote/RepairCalculator.vue'
 import { getRepairPriceRange, REPAIR_SERVICE } from '@/utils/pricing.js'
 import { services } from '@/data/services.js'
 function formatRange(range) {
@@ -68,7 +70,11 @@ function formatRange(range) {
 	return range.min === range.max ? `$${range.min}` : `$${range.min}–$${range.max}`
 }
 // Derive every row from supported models, including both quality options.
-const estimates = computed(() => [...services, { key: REPAIR_SERVICE.HOUSING, label: 'iPhone housing replacement' }].map((service) => {
+const listedServices = [
+	...services,
+	{ key: REPAIR_SERVICE.HOUSING, label: 'iPhone housing replacement' },
+]
+const estimates = listedServices.map((service) => {
 	const budget = formatRange(getRepairPriceRange(service.key, false))
 	const premium = formatRange(getRepairPriceRange(service.key, true))
 	return {
@@ -76,5 +82,5 @@ const estimates = computed(() => [...services, { key: REPAIR_SERVICE.HOUSING, la
 		path: service.path,
 		price: budget === premium ? budget : `${budget} budget / ${premium} premium`,
 	}
-}))
+})
 </script>

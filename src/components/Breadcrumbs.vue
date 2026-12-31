@@ -12,7 +12,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { pageForPath } from '@/utils/seo.js'
+import { pageForPath } from '@/data/pages.js'
 const route = useRoute()
 const page = computed(() => pageForPath(route.path))
 </script>

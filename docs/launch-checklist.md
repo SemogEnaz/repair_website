@@ -2,11 +2,13 @@
 
 ## Publish the changes
 
-Commit and push the reviewed changes to the branch connected to the existing Render static site.
-Edit repair prices in `src/utils/pricing.js` before building. Verify back glass is $120 where available
-and iPhone 11–15 batteries are $100 Budget / $120 Premium.
+Run `npm run lint`, `npm run format:check` and `npm test` from the project root. Check the
+price table against `src/utils/pricing.js`. Current examples include $150 for every charging
+port, $120 for supported back glass repairs and $100 Budget / $120 Premium batteries for
+iPhone 11–15.
 
-In Render, confirm:
+Commit and push the reviewed changes to the branch connected to the existing Render static site.
+Check the following settings in Render.
 
 | Setting | Value |
 | --- | --- |
@@ -25,24 +27,26 @@ After publishing, run `npm run verify:site` to check the HTML returned for both 
 titles, canonical URLs, sitemap and robots.txt without JavaScript. For a local check, start
 `npm run preview` and pass its URL to `npm run verify:site -- http://localhost:4173`.
 
-Render reference: https://render.com/docs/redirects-rewrites
+See [Render redirects and rewrites](https://render.com/docs/redirects-rewrites).
 
 ## Deploy the enquiry function
 
-From the project root, deploy only the updated repair-request function:
+Changes to `functions/shared/` affect the website and Firebase. Run `npm ci` and
+`npm ci --prefix functions` from the project root before deploying. Firebase runs the
+repository's lint tools as a predeploy check.
+
+Confirm that `VITE_API_URL` points to the repair-request function and that the public
+`VITE_QUOTE_CLIENT_KEY` matches the existing `FUNCTION_SECRET` setting. Keep the Telegram
+`BOT_TOKEN` and `CHAT_ID` on the server. The function accepts older enquiries without
+`isPremium` and prompts the repairer to confirm the parts quality.
+
+To release the enquiry function independently, run the following from the project root.
 
 ```sh
 firebase deploy --only functions:sendRepairRequest
 ```
 
-The frontend now sends `isPremium`; the function must also be deployed for that quality choice
-to appear in Telegram. Requests from an older frontend remain accepted and show quality as
-“Not specified — confirm with customer” instead of guessing Budget.
-
-Confirm that the frontend's existing `VITE_API_URL` still points to the repair-request function.
-Keep the existing backend environment configuration; no new environment variables are needed.
-
-After both releases, submit one real test enquiry using your own number. Confirm that:
+For a live check after both releases, submit one test enquiry using your own number.
 
 - Telegram shows the chosen iPhone, services, Budget/Premium quality and correct estimate.
 - The button shows “Sending…” during the request and the page confirms receipt afterwards.

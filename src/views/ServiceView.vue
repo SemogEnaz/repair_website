@@ -16,16 +16,19 @@
 				</div>
 			</dl>
 			<p class="tech-muted mt-4 mx-auto max-w-xl leading-relaxed">{{ service.intro }}</p>
-			<Calculator :key="service.key" :preset-service="service.key" />
+			<RepairCalculator :key="service.key" :preset-service="service.key" />
 			<p v-if="service.key === REPAIR_SERVICE.BACK_GLASS" class="tech-muted mt-3 text-sm">
 				Model missing? You may need a
-				<RouterLink to="/repair-prices/" class="text-blue-300 underline">housing replacement</RouterLink>.
+				<RouterLink :to="{ name: 'prices' }" class="text-blue-300 underline"
+					>housing replacement</RouterLink
+				>.
 			</p>
 			<a
 				:href="`tel:${business.phone}`"
 				class="tech-button secondary mt-3 w-full max-w-xl px-5 py-3"
 				@click="trackContact('phone')"
-			>Call {{ business.displayPhone }}</a>
+				>Call {{ business.displayPhone }}</a
+			>
 		</section>
 		<section
 			v-for="section in service.sections"
@@ -43,7 +46,7 @@
 			</div>
 			<RouterLink
 				v-if="service.key === 'battery'"
-				to="/battery/"
+				:to="{ name: 'battery' }"
 				class="inline-block text-blue-300 underline mt-5"
 				>Read our iPhone battery health guide</RouterLink
 			>
@@ -66,8 +69,13 @@
 </template>
 <script setup>
 import { computed } from 'vue'
-import Calculator from '@/components/HomePage/Calculator.vue'
-import { REPAIR_SERVICE, REPAIR_TIME_MINUTES, formatRepairTime, getRepairPriceRange } from '@/utils/pricing.js'
+import RepairCalculator from '@/components/quote/RepairCalculator.vue'
+import {
+	REPAIR_SERVICE,
+	REPAIR_TIME_MINUTES,
+	formatRepairTime,
+	getRepairPriceRange,
+} from '@/utils/pricing.js'
 import { business } from '@/data/business.js'
 import { services } from '@/data/services.js'
 import { trackContact } from '@/utils/analytics.js'

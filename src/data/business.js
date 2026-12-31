@@ -1,21 +1,47 @@
-// Keep public details consistent across pages, contact links and structured data.
+const street = '2 Greenfield Drive'
+const suburb = 'Clayton'
+const region = 'VIC'
+const postcode = '3168'
+const shortAddress = `${street}, ${suburb} ${region} ${postcode}`
+const address = `${shortAddress}, Australia`
+const displayPhone = '0411 969 004'
+const phone = displayPhone.replace(/\s/g, '').replace(/^0/, '+61')
+const opens = '09:00'
+const closes = '20:00'
+
+function formatTime(time) {
+	const [hours, minutes] = time.split(':').map(Number)
+	const clock = hours % 12 || 12
+	const suffix = hours < 12 ? 'am' : 'pm'
+	return minutes ? `${clock}:${time.slice(-2)} ${suffix}` : `${clock} ${suffix}`
+}
+
+const dailyHours = `${formatTime(opens)}–${formatTime(closes)}`
+
+export function whatsappLink(message) {
+	return `https://wa.me/${phone.slice(1)}?text=${encodeURIComponent(message)}`
+}
+
 export const business = Object.freeze({
 	name: 'iPhone Repair Clayton',
 	url: 'https://iphonerepairclayton.com',
-	phone: '+61411969004',
-	displayPhone: '0411 969 004',
-	street: '2 Greenfield Drive',
-	suburb: 'Clayton',
-	region: 'VIC',
-	postcode: '3168',
-	address: '2 Greenfield Drive, Clayton VIC 3168, Australia',
-	hours: 'Monday–Sunday, 9 am–8 pm',
+	phone,
+	displayPhone,
+	street,
+	suburb,
+	region,
+	postcode,
+	shortAddress,
+	address,
+	opens,
+	closes,
+	dailyHours,
+	hours: `Monday–Sunday, ${dailyHours}`,
 	visitNote: 'Repairs by appointment. Please confirm your repair time before visiting.',
 	googleProfile: 'https://share.google/gN6bCEVwtiARtTuSt',
 	maps: 'https://www.google.com/maps?cid=13368272868264682418',
-	directions:
-		'https://www.google.com/maps/dir/?api=1&destination=2%20Greenfield%20Drive%2C%20Clayton%20VIC%203168%2C%20Australia',
+	directions: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`,
 	facebook: 'https://www.facebook.com/iphonerepairclayton',
-	whatsapp:
-		'https://wa.me/61411969004?text=Hi%2C%20I%27d%20like%20to%20enquire%20about%20an%20iPhone%20repair.',
+	marketplace: 'https://www.facebook.com/marketplace/profile/100077201046828/',
+	whatsapp: whatsappLink("Hi, I'd like to enquire about an iPhone repair."),
 })

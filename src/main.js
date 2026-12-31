@@ -1,7 +1,8 @@
 import './assets/main.css'
 
 import { createSiteApp } from './app.js'
-import { pageForPath, updateHead } from './utils/seo.js'
+import { pageForPath } from './data/pages.js'
+import { updateHead } from './utils/seo.js'
 import { loadClarity } from './utils/clarity'
 
 // A legacy SPA host may return the home document for a different URL. Do not
@@ -14,7 +15,6 @@ router.afterEach((to, _from, failure) => {
 	if (!failure) updateHead(to.path)
 })
 router.isReady().then(() => {
-	updateHead(router.currentRoute.value.path)
 	app.mount('#app')
-	void loadClarity()
+	loadClarity()
 })

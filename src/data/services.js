@@ -1,3 +1,4 @@
+import { business } from './business.js'
 import { REPAIR_TIME_MINUTES, REPAIR_SERVICE, formatRepairTime } from '../utils/pricing.js'
 
 export const services = [
@@ -7,8 +8,7 @@ export const services = [
 		label: 'iPhone screen repair',
 		title: 'iPhone Screen Repair Clayton | Screen Replacement',
 		heading: 'iPhone screen repair in Clayton',
-		description:
-			'Cracked iPhone screen? Compare screen replacement estimates and parts options at iPhone Repair Clayton. Call 0411 969 004 to book at 2 Greenfield Drive.',
+		description: `Cracked iPhone screen? Compare screen replacement estimates and parts options at iPhone Repair Clayton. Call ${business.displayPhone} to book at ${business.street}.`,
 		summary:
 			'Cracked glass, display lines or unresponsive touch? Explore screen replacement and compare budget and premium parts.',
 		intro: 'Select your model to compare screen options and request a repair time.',
@@ -43,8 +43,7 @@ export const services = [
 		label: 'iPhone battery replacement',
 		title: 'iPhone Battery Replacement Clayton | Prices & Booking',
 		heading: 'iPhone battery replacement in Clayton',
-		description:
-			'iPhone battery draining quickly? Get a battery replacement estimate from iPhone Repair Clayton. Appointment repairs at 2 Greenfield Drive. Call 0411 969 004.',
+		description: `iPhone battery draining quickly? Get a battery replacement estimate from iPhone Repair Clayton. Appointment repairs at ${business.street}. Call ${business.displayPhone}.`,
 		summary:
 			'Battery draining quickly or struggling to last the day? Check replacement estimates and what to tell us before your appointment.',
 		intro: 'Select your model to compare battery prices and request an appointment.',
@@ -79,8 +78,7 @@ export const services = [
 		label: 'iPhone back glass repair',
 		title: 'iPhone Back Glass Repair Clayton | Replacement Quotes',
 		heading: 'iPhone back glass repair in Clayton',
-		description:
-			'Broken iPhone back glass? Get a replacement estimate and confirm repair options with iPhone Repair Clayton. Book an appointment on 0411 969 004.',
+		description: `Broken iPhone back glass? Get a replacement estimate and confirm repair options with iPhone Repair Clayton. Book an appointment on ${business.displayPhone}.`,
 		summary:
 			'Broken rear glass? Send your model and a photo of the damage to discuss replacement options and the repair time.',
 		intro: 'Select your model for a glass-only estimate. Send a photo of the damage before you visit.',
@@ -115,8 +113,7 @@ export const services = [
 		label: 'iPhone charging port repair',
 		title: 'iPhone Charging Port Repair Clayton | Charging Problems',
 		heading: 'iPhone charging port repair in Clayton',
-		description:
-			'iPhone not charging or cable connection unreliable? Discuss charging port repairs with iPhone Repair Clayton. Get an estimate and call 0411 969 004 to book.',
+		description: `iPhone not charging or cable connection unreliable? Discuss charging port repairs with iPhone Repair Clayton. Get an estimate and call ${business.displayPhone} to book.`,
 		summary:
 			'Phone not charging or cable connection unreliable? Discuss the symptoms and check a charging port repair estimate.',
 		intro: 'Select your model for an estimate. We’ll check what’s causing the charging issue before replacing the port.',
@@ -131,7 +128,7 @@ export const services = [
 			},
 			{
 				heading: 'Charging port estimates and booking',
-				text: `Allow about ${formatRepairTime(REPAIR_TIME_MINUTES[REPAIR_SERVICE.CHARGE_PORT])} for a charging port replacement. We confirm parts availability, the quote and a time to visit us at 2 Greenfield Drive.`,
+				text: `Allow about ${formatRepairTime(REPAIR_TIME_MINUTES[REPAIR_SERVICE.CHARGE_PORT])} for a charging port replacement. We confirm parts availability, the quote and a time to visit us at ${business.street}.`,
 			},
 		],
 		faqs: [

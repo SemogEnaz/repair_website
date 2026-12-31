@@ -6,48 +6,46 @@ import pluginOxlint from 'eslint-plugin-oxlint'
 import skipFormatting from 'eslint-config-prettier/flat'
 
 export default defineConfig([
-  {
-    name: 'app/files-to-lint',
-    files: ['**/*.{vue,js,mjs,jsx}'],
-  },
+	globalIgnores([
+		'**/dist/**',
+		'**/dist-ssr/**',
+		'**/coverage/**',
+		'**/contact-prices-update/**',
+	]),
 
-  globalIgnores(['**/dist/**', '**/dist-ssr/**', '**/coverage/**']),
+	{
+		files: ['src/**/*.{js,vue}'],
+		languageOptions: { globals: globals.browser },
+	},
 
-  {
-    languageOptions: {
-      globals: {
-        ...globals.browser,
-      },
-    },
-  },  
+	js.configs.recommended,
 
-  js.configs.recommended,
+	{
+		files: ['scripts/**/*.js', '*.config.js', 'functions/**/*.mjs'],
+		languageOptions: { globals: globals.node },
+	},
 
-  {
-    files: ['scripts/**/*.js'],
-    languageOptions: { globals: globals.node },
-  },
+	{
+		name: 'functions/node-files',
+		files: ['functions/**/*.js'],
+		languageOptions: {
+			sourceType: 'commonjs',
+			globals: {
+				...globals.node,
+			},
+		},
+	},
 
-  {
-    name: 'functions/node-files',
-    files: ['functions/**/*.js'],
-    languageOptions: {
-      sourceType: 'commonjs',
-      globals: {
-        ...globals.node,
-      },
-    },
-  },
+	...pluginVue.configs['flat/essential'],
 
-  ...pluginVue.configs['flat/essential'],
+	...pluginOxlint.buildFromOxlintConfigFile('.oxlintrc.json'),
 
-  ...pluginOxlint.buildFromOxlintConfigFile('.oxlintrc.json'),
+	skipFormatting,
 
-  skipFormatting,
-
-  {
-    rules: {
-      'vue/multi-word-component-names': 'off'
-    }
-  }
+	{
+		rules: {
+			'vue/multi-word-component-names': 'off',
+			curly: ['error', 'multi-line'],
+		},
+	},
 ])

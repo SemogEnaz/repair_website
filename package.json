@@ -4,18 +4,23 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test:pricing": "node --test scripts/pricing.test.js",
-    "test:quote": "node --test scripts/repairQuote.test.js",
-    "verify:site": "node scripts/verify-site.js",
     "dev": "concurrently \"vite\" \"firebase emulators:start --only functions\"",
+    "dev:web": "vite",
     "build": "node scripts/build.js",
-    "build:test": "npm run build && node --test scripts/seo.test.js",
-    "test:seo": "node --test scripts/seo.test.js",
     "preview": "vite preview",
-    "lint": "run-s lint:*",
-    "lint:oxlint": "oxlint . --fix",
-    "lint:eslint": "eslint . --fix --cache",
-    "format": "prettier --write --experimental-cli src/"
+    "test": "npm run build && node --test scripts/*.test.js functions/*.test.js",
+    "test:pricing": "node --test scripts/pricing.test.js",
+    "test:quote": "node --test scripts/repairQuote.test.js scripts/repairRequests.test.js",
+    "test:seo": "node --test scripts/seo.test.js",
+    "build:test": "npm run build && node --test scripts/seo.test.js",
+    "verify:site": "node scripts/verify-site.js",
+    "lint": "run-s lint:oxlint lint:eslint",
+    "lint:oxlint": "oxlint src scripts functions *.config.js",
+    "lint:eslint": "eslint src scripts functions *.config.js",
+    "fix": "npm run lint:oxlint -- --fix && npm run lint:eslint -- --fix",
+    "format": "prettier --write src scripts functions/*.js functions/shared *.config.js",
+    "format:check": "prettier --check src scripts functions/*.js functions/shared *.config.js",
+    "check:functions": "oxlint functions && eslint functions"
   },
   "dependencies": {
     "vue": "^3.5.31",
@@ -25,8 +30,6 @@
     "@eslint/js": "^10.0.1",
     "@tailwindcss/vite": "^4.2.2",
     "@vitejs/plugin-vue": "^6.0.5",
-    "@vitejs/plugin-vue-jsx": "^5.1.5",
-    "autoprefixer": "^10.5.0",
     "concurrently": "^9.2.1",
     "eslint": "^10.1.0",
     "eslint-config-prettier": "^10.1.8",
@@ -35,11 +38,11 @@
     "globals": "^17.4.0",
     "npm-run-all2": "^8.0.4",
     "oxlint": "~1.57.0",
-    "postcss": "^8.5.10",
     "prettier": "3.8.1",
     "tailwindcss": "^4.2.2",
     "vite": "^8.0.3",
-    "vite-plugin-vue-devtools": "^8.1.1"
+    "vite-plugin-vue-devtools": "^8.1.1",
+    "vue-eslint-parser": "^10.4.0"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"

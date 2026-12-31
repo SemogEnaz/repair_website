@@ -1,37 +1,34 @@
 import { createRouter, createWebHistory, createMemoryHistory } from 'vue-router'
+import { calculatorRedirect, pages } from '@/data/pages.js'
 import HomePage from '@/views/HomePage.vue'
-import { services } from '@/data/services.js'
+
+const views = {
+	home: HomePage,
+	about: () => import('@/views/AboutView.vue'),
+	buy: () => import('@/views/BuyView.vue'),
+	battery: () => import('@/views/Blogs/BatteryRepair.vue'),
+	contact: () => import('@/views/ContactView.vue'),
+	prices: () => import('@/views/PricesView.vue'),
+}
+
+function routeForPage(page) {
+	if (page.key) {
+		return {
+			path: page.path,
+			component: () => import('@/views/ServiceView.vue'),
+			props: { service: page },
+		}
+	}
+	return { name: page.name, path: page.path, component: views[page.name] }
+}
 
 export function createSiteRouter(server = false) {
+	const createHistory = server ? createMemoryHistory : createWebHistory
 	return createRouter({
-		history: server
-			? createMemoryHistory(import.meta.env.BASE_URL)
-			: createWebHistory(import.meta.env.BASE_URL),
+		history: createHistory(import.meta.env.BASE_URL),
 		routes: [
-			{ path: '/', name: 'home', component: HomePage },
-			{ path: '/about/', name: 'about', component: () => import('@/views/AboutView.vue') },
-			{ path: '/buy/', name: 'buy', component: () => import('@/views/BuyView.vue') },
-			{
-				path: '/battery/',
-				name: 'battery',
-				component: () => import('@/views/Blogs/BatteryRepair.vue'),
-			},
-			{
-				path: '/contact/',
-				name: 'contact',
-				component: () => import('@/views/ContactView.vue'),
-			},
-			{
-				path: '/repair-prices/',
-				name: 'prices',
-				component: () => import('@/views/PricesView.vue'),
-			},
-			{ path: '/calculator', redirect: '/repair-prices/' },
-			...services.map((service) => ({
-				path: service.path,
-				component: () => import('@/views/ServiceView.vue'),
-				props: { service },
-			})),
+			...pages.map(routeForPage),
+			{ path: calculatorRedirect.path, redirect: calculatorRedirect.destination },
 			{
 				path: '/:pathMatch(.*)*',
 				name: 'not-found',
@@ -39,14 +36,8 @@ export function createSiteRouter(server = false) {
 			},
 		],
 		scrollBehavior(to, from, savedPosition) {
-			// Smooth scroll when clicking buttons that take a user somewhere within the page
 			if (to.hash) return { el: to.hash, behavior: 'smooth' }
-
-			// If the user switches to another router view (page) they continue where they left off
-			if (savedPosition) return savedPosition
-
-			// Otherwise start at the top
-			return { top: 0 }
+			return savedPosition ?? { top: 0 }
 		},
 	})
 }
