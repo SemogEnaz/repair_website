@@ -1,35 +1,35 @@
 <template>
-	<div class="app-shell flex flex-col" :class="{ 'app-shell--home': isHome }">
+	<div class="app-shell flex flex-col">
 		<a href="#main-content" class="skip-link">Skip to content</a>
-		<header class="px-3 pt-4 pb-2 sm:px-5">
+		<header class="px-5 pt-5">
 			<div
-				class="relative tech-panel app-header px-4 py-8 sm:p-6 flex flex-col items-center gap-3"
+				class="tech-panel app-header px-3 py-5 sm:p-6 flex flex-col items-center gap-3 text-center"
 			>
-				<p class="tech-eyebrow">iPhone repairs by appointment</p>
+				<p class="tech-eyebrow text-balance">iPhone repairs by appointment</p>
 				<RouterLink
 					to="/"
-					class="text-3xl sm:text-5xl font-bold text-center leading-tight tracking-tight"
+					class="text-[clamp(1.5rem,7.6vw,1.875rem)] sm:text-5xl font-bold leading-tight tracking-tight"
 				>
 					{{ business.name }}
 				</RouterLink>
 
-				<div class="flex flex-col gap-0 sm:mb-2">
-					<div class="flex flex-row gap-3">
-						<a
-							:href="business.directions"
-							target="_blank"
-							rel="noopener noreferrer"
-							class="tech-muted text-xs sm:text-base text-center hover:text-blue-300 transition"
-							@click="trackContact('directions')"
-							>{{ business.shortAddress }}</a
-						>
-						<a
-							:href="`tel:${business.phone}`"
-							class="tech-muted text-xs sm:text-base text-center hover:text-blue-300 transition"
-							@click="trackContact('phone')"
-							>{{ business.displayPhone }}</a
-						>
-					</div>
+				<div
+					class="flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs sm:text-base sm:mb-2"
+				>
+					<a
+						:href="business.directions"
+						target="_blank"
+						rel="noopener noreferrer"
+						class="tech-muted hover:text-blue-300 transition"
+						@click="trackContact('directions')"
+						>{{ business.shortAddress }}</a
+					>
+					<a
+						:href="`tel:${business.phone}`"
+						class="tech-muted whitespace-nowrap hover:text-blue-300 transition"
+						@click="trackContact('phone')"
+						>{{ business.displayPhone }}</a
+					>
 				</div>
 
 				<nav
@@ -75,10 +75,7 @@
 		<div
 			class="bottom-bar fixed bottom-0 left-0 w-full bg-slate-900/95 backdrop-blur-md border-t border-slate-700 z-50"
 		>
-			<nav
-				aria-label="Mobile navigation"
-				class="mobile-nav sm:hidden flex justify-around items-center pt-2"
-			>
+			<nav aria-label="Mobile navigation" class="grid grid-cols-4 py-1">
 				<RouterLink
 					v-for="item in navigation"
 					:key="item.name"
@@ -94,14 +91,10 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
-import { RouterLink, RouterView, useRoute } from 'vue-router'
+import { RouterLink, RouterView } from 'vue-router'
 import Breadcrumbs from './components/Breadcrumbs.vue'
 import { business } from './data/business.js'
 import { trackContact } from './utils/analytics.js'
-
-const route = useRoute()
-const isHome = computed(() => route.name === 'home')
 
 const navigation = [
 	{ name: 'home', label: 'Home', icon: '🏠' },
@@ -112,11 +105,6 @@ const navigation = [
 </script>
 
 <style scoped>
-header {
-	padding: 20px;
-	padding-bottom: 10px;
-}
-
 .button-shape {
 	padding: 10px 15px;
 	text-align: center;
@@ -154,10 +142,6 @@ header {
 		padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px));
 	}
 
-	.app-shell--home .app-header {
-		padding-block: 20px;
-	}
-
 	.bottom-bar {
 		display: block;
 	}
@@ -168,7 +152,7 @@ header {
 	flex-direction: column;
 	align-items: center;
 	color: #94a3b8;
-	padding: 6px 10px;
+	padding: 6px 0;
 	border-radius: 10px;
 	transition: all 0.2s ease;
 }

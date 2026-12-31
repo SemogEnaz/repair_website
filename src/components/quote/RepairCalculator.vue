@@ -1,8 +1,5 @@
 <template>
-	<section
-		id="quote"
-		:class="presetService ? 'mt-5' : ['tech-panel p-3 sm:p-8', { 'my-6': headingTag !== 'h1' }]"
-	>
+	<section id="quote" :class="presetService ? 'mt-5' : 'tech-panel p-3 sm:p-8'">
 		<component
 			v-if="!presetService"
 			:is="headingTag"
@@ -31,9 +28,18 @@
 			</fieldset>
 
 			<template v-if="showRepairs">
-				<p v-if="quote.services.length" class="text-center">
-					iPhone {{ quote.model }} · {{ quote.services.map(serviceLabel).join(' + ') }}
-					<span v-if="parts"> · {{ getPartsQualityLabel(quote) }} parts</span>
+				<p
+					v-if="quote.services.length"
+					class="text-center text-balance text-sm sm:text-base"
+				>
+					<span class="whitespace-nowrap">iPhone {{ quote.model }}</span>
+					<template v-for="(service, index) in quote.services" :key="service">
+						{{ index === 0 ? ' · ' : ' + '
+						}}<span class="whitespace-nowrap">{{ serviceLabel(service) }}</span>
+					</template>
+					<span v-if="parts" class="whitespace-nowrap">
+						· {{ getPartsQualityLabel(quote) }} parts</span
+					>
 				</p>
 				<RepairRequestForm
 					v-model:submitting="isSubmitting"

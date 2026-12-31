@@ -1,5 +1,5 @@
 <template>
-	<main id="main-content" class="p-5">
+	<main id="main-content" class="flex flex-col gap-5 p-5">
 		<section class="tech-panel px-3 py-6 sm:p-8 text-center !backdrop-filter-none">
 			<p class="tech-eyebrow">Repairs by appointment</p>
 			<h1 class="text-3xl sm:text-4xl font-bold mt-2 tracking-tight">
@@ -30,15 +30,11 @@
 				>Call {{ business.displayPhone }}</a
 			>
 		</section>
-		<section
-			v-for="section in service.sections"
-			:key="section.heading"
-			class="tech-card p-6 mt-4"
-		>
+		<section v-for="section in service.sections" :key="section.heading" class="tech-card p-6">
 			<h2 class="text-xl font-bold">{{ section.heading }}</h2>
 			<p class="tech-muted mt-3 leading-relaxed">{{ section.text }}</p>
 		</section>
-		<section class="tech-panel p-6 mt-5">
+		<section class="tech-panel p-6">
 			<h2 class="text-xl min-[360px]:text-2xl font-bold">Common questions</h2>
 			<div v-for="faq in service.faqs" :key="faq.question" class="mt-5">
 				<h3 class="font-bold">{{ faq.question }}</h3>

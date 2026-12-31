@@ -1,11 +1,14 @@
 <template>
 	<section class="tech-panel hero-panel text-center px-4 py-6 sm:p-8">
-		<h1 class="text-3xl sm:text-4xl font-bold leading-tight tracking-tight">
+		<h1
+			class="text-[clamp(1.5rem,7.6vw,1.875rem)] sm:text-4xl font-bold leading-tight tracking-tight"
+		>
 			Quick iPhone Repairs
 		</h1>
 
-		<p class="tech-muted mt-3 text-base max-w-md mx-auto">
-			Screen, battery, back glass &amp; charging port repairs. <b>By appointment.</b>
+		<p class="tech-muted mt-3 text-base text-balance max-w-md mx-auto">
+			Screen, battery, back&nbsp;glass &amp; charging&nbsp;port repairs.
+			<b class="whitespace-nowrap">By appointment.</b>
 		</p>
 
 		<div class="mt-5 flex flex-col items-center justify-center gap-3 w-full max-w-md mx-auto">

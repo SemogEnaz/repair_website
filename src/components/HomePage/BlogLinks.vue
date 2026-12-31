@@ -1,5 +1,5 @@
 <template>
-	<section class="tech-panel my-6 flex flex-col items-center px-4 py-8 gap-3 text-center">
+	<section class="tech-panel flex flex-col items-center px-4 py-8 gap-3 text-center">
 		<h2 class="text-2xl sm:text-4xl font-bold leading-tight tracking-tight">
 			iPhone repair advice
 		</h2>

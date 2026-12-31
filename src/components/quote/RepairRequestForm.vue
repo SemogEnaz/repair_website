@@ -48,7 +48,7 @@
 				:href="whatsappUrl"
 				target="_blank"
 				rel="noopener noreferrer"
-				class="tech-button secondary text-center px-4 py-3"
+				class="tech-button secondary text-center"
 				@click="trackContact('whatsapp')"
 			>
 				Send this estimate via WhatsApp
@@ -129,3 +129,11 @@ async function submit() {
 	}
 }
 </script>
+
+<style scoped>
+.tech-button {
+	min-height: 46px;
+	padding: 10px 8px;
+	font-size: clamp(0.875rem, 4.25vw, 1rem);
+}
+</style>

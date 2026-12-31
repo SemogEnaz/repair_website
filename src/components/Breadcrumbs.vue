@@ -1,7 +1,7 @@
 <template>
 	<nav
 		v-if="page.path !== '/' && !page.noindex"
-		class="px-5 pt-3 text-sm tech-soft"
+		class="px-5 pt-5 text-sm tech-soft"
 		aria-label="Breadcrumb"
 	>
 		<RouterLink to="/" class="underline">Home</RouterLink>

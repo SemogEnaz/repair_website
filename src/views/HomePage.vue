@@ -1,8 +1,8 @@
 <template>
-	<main id="main-content" class="p-5">
+	<main id="main-content" class="flex flex-col gap-5 p-5">
 		<Hero />
 		<RepairCalculator />
-		<Contact class="my-6" />
+		<Contact />
 		<RepairServices />
 		<BusinessDetails />
 		<BlogLinks />

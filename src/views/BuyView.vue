@@ -1,5 +1,5 @@
 <template>
-	<main id="main-content">
+	<main id="main-content" class="flex flex-col gap-5 p-5">
 		<BuyHero />
 		<Tradein />
 	</main>

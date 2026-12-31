@@ -1,6 +1,15 @@
 import { business } from './business.js'
 import { REPAIR_TIME_MINUTES, REPAIR_SERVICE, formatRepairTime } from '../utils/pricing.js'
 
+// Ratings describe the replacement screens offered in the calculator.
+export const screenComparison = [
+	{ feature: 'Quality', lcd: 'Poor', oled: 'High' },
+	{ feature: 'Visible in sunlight', lcd: false, oled: true },
+	{ feature: 'Auto-brightness', lcd: false, oled: true },
+	{ feature: 'Refresh rate', lcd: 'Poor', oled: 'High' },
+	{ feature: 'Bezels', lcd: 'Very thick', oled: 'Thin' },
+]
+
 export const services = [
 	{
 		path: '/iphone-screen-repair-clayton/',
@@ -19,7 +28,7 @@ export const services = [
 			},
 			{
 				heading: 'Budget and premium screen options',
-				text: 'Budget screens use LCD. Where available, Premium OLED screens offer deeper blacks and richer colours. Both options include a 12-month repair warranty.',
+				text: 'Choose Budget LCD for the lowest price or Premium OLED for better outdoor visibility and thinner screen borders. Select your iPhone above to see the available options. Both include a 12-month repair warranty.',
 			},
 			{
 				heading: 'Repair time and preparation',

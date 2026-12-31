@@ -1,10 +1,14 @@
 <template>
-	<div class="service-grid grid w-full grid-cols-2 gap-2">
+	<div
+		class="service-grid grid w-full grid-cols-12 gap-2"
+		:class="{ 'supports-diagnostics': features.diagnostics }"
+	>
 		<button
 			v-for="service in available"
 			:key="service"
 			type="button"
-			class="service-button w-full"
+			class="service-button col-span-6 w-full"
+			:data-service="service"
 			:aria-pressed="quote.services.includes(service)"
 			@click="$emit('toggle', service)"
 		>
@@ -54,27 +58,31 @@ const screenTag = computed(() => {
 </script>
 
 <style scoped>
+.service-grid {
+	container-type: inline-size;
+}
 .service-button:last-child:nth-child(odd) {
 	grid-column: 1 / -1;
 }
 .service-grid .service-button {
 	min-width: 0;
+	min-height: 44px;
 	padding: 10px 4px;
-	font-size: 0.9375rem;
+	font-size: clamp(0.8125rem, 4.5cqi, 0.9375rem);
 }
-@media (max-width: 480px) {
-	.service-grid .service-label.has-premium-feature {
-		flex-direction: column;
-		align-items: center;
-		transform: none;
+/* Reserve the space in both tiers so the buttons stay still during an upgrade. */
+@container (width < 18rem) {
+	.supports-diagnostics [data-service='screen'] {
+		grid-column: span 5;
 	}
-	.service-label.has-premium-feature .premium-feature-text {
-		padding-left: 0;
+	.supports-diagnostics [data-service='battery'] {
+		grid-column: span 7;
 	}
 }
-@media (max-width: 360px) {
-	.service-grid .service-button {
-		font-size: 0.85rem;
+@container (width < 15.5rem) {
+	.supports-diagnostics [data-service='screen'],
+	.supports-diagnostics [data-service='battery'] {
+		grid-column: 1 / -1;
 	}
 }
 .fade-enter-active,
@@ -91,13 +99,7 @@ const screenTag = computed(() => {
 	display: inline-flex;
 	align-items: baseline;
 	justify-content: center;
-	transform: translateX(0);
-	transition: transform 450ms ease 250ms;
-}
-
-.service-label.has-premium-feature {
-	transform: translateX(6px);
-	transition-delay: 0ms;
+	white-space: nowrap;
 }
 
 /* The centred inline group moves Screen as the tag grows or shrinks. */
@@ -125,7 +127,7 @@ const screenTag = computed(() => {
 .premium-feature {
 	display: inline-grid;
 	grid-template-columns: 0fr;
-	font-size: 0.75em;
+	font-size: 0.72em;
 	font-weight: 400;
 	transition: grid-template-columns 450ms ease 250ms;
 }
@@ -152,7 +154,7 @@ const screenTag = computed(() => {
 }
 
 .has-premium-feature .premium-feature-text {
-	opacity: 0.65;
+	opacity: 0.9;
 	transform: translateY(0);
 	transition-duration: 350ms;
 	transition-delay: 450ms;
@@ -161,7 +163,6 @@ const screenTag = computed(() => {
 @media (prefers-reduced-motion: reduce) {
 	.screen-tag,
 	.screen-tag > span,
-	.service-label,
 	.premium-feature,
 	.premium-feature-text {
 		transition: none;

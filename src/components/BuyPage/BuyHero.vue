@@ -1,5 +1,5 @@
 <template>
-	<section class="tech-panel hero-panel text-center px-4 py-8 sm:p-10 m-5">
+	<section class="tech-panel hero-panel text-center px-4 py-8 sm:p-10">
 		<p class="tech-eyebrow">Buy The Perfect Second hand iPhone</p>
 		<h1 class="mt-2 text-2xl sm:text-4xl font-bold leading-tight tracking-tight">
 			Second-hand iPhones in Clayton

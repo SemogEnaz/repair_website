@@ -1,5 +1,5 @@
 <template>
-	<section class="tech-panel my-5 p-6" aria-labelledby="services-heading">
+	<section class="tech-panel p-6" aria-labelledby="services-heading">
 		<p class="tech-eyebrow">Choose your repair</p>
 		<h2 id="services-heading" class="text-2xl sm:text-3xl font-bold mt-2">
 			iPhone repair services in Clayton
@@ -12,13 +12,11 @@
 				v-for="service in services"
 				:key="service.path"
 				:to="service.path"
-				class="tech-card p-5 block hover:border-blue-400"
+				class="tech-card p-5 flex flex-col hover:border-blue-400"
 			>
 				<h3 class="text-lg font-bold text-blue-300">{{ service.label }}</h3>
 				<p class="tech-muted mt-2 text-sm leading-relaxed">{{ service.summary }}</p>
-				<span class="inline-block mt-3 text-sm underline"
-					>Repair details &amp; estimates →</span
-				>
+				<span class="mt-auto pt-3 text-sm underline">Repair details &amp; estimates →</span>
 			</RouterLink>
 		</div>
 		<p class="tech-muted mt-5">

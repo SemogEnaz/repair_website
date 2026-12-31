@@ -48,7 +48,7 @@ option {
 }
 @media (max-width: 390px) {
 	select {
-		padding-inline: 6px 24px;
+		padding-inline: 24px;
 		font-size: 0.9rem;
 	}
 	.model-picker::after {
