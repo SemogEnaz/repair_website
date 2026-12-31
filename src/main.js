@@ -13,20 +13,8 @@ const { app, router } = createSiteApp({
 router.afterEach((to, _from, failure) => {
 	if (!failure) updateHead(to.path)
 })
-router.isReady().then(async () => {
+router.isReady().then(() => {
 	updateHead(router.currentRoute.value.path)
 	app.mount('#app')
-	const refreshRates = async () => {
-		if (import.meta.env.DEV) return
-		const { supabase } = await import('./utils/supabase.js')
-		const { data, error } = await supabase.from('repair_rates').select('model,service,budget,premium')
-		if (!error) (await import('./utils/pricing.js')).loadRepairRates(data)
-	}
-	const updateRates = () => refreshRates().catch(() => {})
-	updateRates()
-	window.addEventListener('focus', updateRates)
-	// Optional recording code should not delay initial rendering.
-	if (await loadClarity()) {
-		import('./utils/record_ip.js').then(({ recordIP }) => recordIP()).catch(() => {})
-	}
+	void loadClarity()
 })

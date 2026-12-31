@@ -1,5 +1,3 @@
-import { shallowRef } from 'vue'
-
 export const REPAIR_SERVICE = Object.freeze({
   SCREEN: 'screen',
   BATTERY: 'battery',
@@ -31,35 +29,48 @@ const PRICE_QUALITY = Object.freeze({
   PREMIUM: 'premium',
 })
 
-// Build-time prices for prerendering and local development. A loaded database
-// catalogue replaces this snapshot entirely, so removed repairs stay unavailable.
-const basePrices = { screen: [80, 120], battery: [80, 100], housing: 150, 'charge port': 120 }
-const rearGlassPrices = { ...basePrices, 'back glass': 100, housing: 120 }
-const series16 = { ...rearGlassPrices, screen: [90, 150], battery: [90, 120] }
-const snapshot = Object.fromEntries(SUPPORTED_MODELS.map(model => {
-  const key = normalizeModelName(model)
-  let prices = basePrices
-  if (key.startsWith('16') || key.startsWith('17')) {
-    const variant = key.slice(2)
-    const housing = { e: 180, '': 200, plus: 220, pro: 250, promax: 250 }
-    prices = { ...series16, housing: housing[variant] }
-    if (variant === 'promax') prices = { ...prices, screen: [100, 200], battery: [90, 150] }
-  } else if (key.startsWith('15') || ['14', '14plus'].includes(key)) prices = rearGlassPrices
-  return [key, prices]
-}))
-const catalogue = shallowRef(snapshot)
-
-export function loadRepairRates(rows) {
-  const prices = {}
-  for (const { model, service, budget, premium } of rows) {
-    if (!SUPPORTED_MODELS.includes(model) || !Object.values(REPAIR_SERVICE).includes(service)) continue
-    if (![budget, premium].every(value => Number.isInteger(value) && value > 0)) continue
-    const key = normalizeModelName(model)
-    prices[key] ??= {}
-    prices[key][service] = [budget, premium]
-  }
-  catalogue.value = prices
+// All repair prices in AUD. A single number applies to both quality tiers.
+const basePrices = {
+  screen: { budget: 100, premium: 140 },
+  battery: { budget: 100, premium: 120 },
+  housing: 170,
+  'charge port': 140,
 }
+const rearGlassPrices = { ...basePrices, 'back glass': 120, housing: 140 }
+const series16And17 = {
+  ...rearGlassPrices,
+  screen: { budget: 110, premium: 170 },
+  battery: { budget: 110, premium: 140 },
+}
+const proMaxPrices = {
+  ...series16And17,
+  screen: { budget: 120, premium: 220 },
+  battery: { budget: 110, premium: 170 },
+  housing: 270,
+}
+
+const modelPrices = {
+  '14': rearGlassPrices,
+  '14plus': rearGlassPrices,
+  '15': rearGlassPrices,
+  '15plus': rearGlassPrices,
+  '15pro': rearGlassPrices,
+  '15promax': rearGlassPrices,
+  '16e': { ...series16And17, housing: 200 },
+  '16': { ...series16And17, housing: 220 },
+  '16plus': { ...series16And17, housing: 240 },
+  '16pro': { ...series16And17, housing: 270 },
+  '16promax': proMaxPrices,
+  '17e': { ...series16And17, housing: 200 },
+  '17': { ...series16And17, housing: 220 },
+  '17pro': { ...series16And17, housing: 270 },
+  '17promax': proMaxPrices,
+}
+
+const catalogue = new Map(SUPPORTED_MODELS.map(model => {
+  const key = normalizeModelName(model)
+  return [key, modelPrices[key] ?? basePrices]
+}))
 
 const BUNDLE_DISCOUNTS = Object.freeze([
   {
@@ -171,12 +182,12 @@ function normalizeServiceName(value) {
 }
 
 function getModelRepairPrices(model) {
-  return model ? catalogue.value[normalizeModelName(model)] ?? {} : basePrices
+  return model ? catalogue.get(normalizeModelName(model)) ?? {} : basePrices
 }
 
 function getServicePrice(prices, service, quality) {
   const price = prices[service]
-  return Array.isArray(price) ? price[quality === PRICE_QUALITY.PREMIUM ? 1 : 0] : price
+  return typeof price === 'number' ? price : price[quality]
 }
 
 function getBundleDiscount(selectedSet) {

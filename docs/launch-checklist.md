@@ -3,8 +3,8 @@
 ## Publish the changes
 
 Commit and push the reviewed changes to the branch connected to the existing Render static site.
-Keep the current prices: back glass is $100 in both quality settings, battery is $80 Budget / $100 Premium.
-The older pricing tests have been updated to match the latest committed pricing rather than changing the prices.
+Edit repair prices in `src/utils/pricing.js` before building. Verify back glass is $120 where available
+and iPhone 11–15 batteries are $100 Budget / $120 Premium.
 
 In Render, confirm:
 
