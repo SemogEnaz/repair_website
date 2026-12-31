@@ -26,7 +26,7 @@
 			Plus, Pro and Pro Max variants. For another model, contact us to check parts and repair
 			availability.
 		</p>
-		<RouterLink to="/repair-prices" class="inline-block text-blue-300 underline mt-3"
+		<RouterLink to="/repair-prices/" class="inline-block text-blue-300 underline mt-3"
 			>Compare iPhone repair prices</RouterLink
 		>
 	</section>

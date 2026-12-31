@@ -5,7 +5,7 @@ import { pages, pageForPath, renderHead } from '../src/utils/seo.js'
 import { business } from '../src/data/business.js'
 
 const htmlFor = (page) =>
-	readFile(page.path === '/' ? 'dist/index.html' : `dist${page.path}.html`, 'utf8')
+	readFile(`dist${page.path}index.html`, 'utf8')
 
 test('built pages expose unique metadata, visible content and consistent local schema without JavaScript', async () => {
 	const titles = new Set()
@@ -49,7 +49,7 @@ test('built pages expose unique metadata, visible content and consistent local s
 			}
 		}
 	}
-	const about = await htmlFor({ path: '/about' })
+	const about = await htmlFor({ path: '/about/' })
 	assert.match(
 		about,
 		/<link rel="stylesheet" href="\/assets\/AboutView-[^"]+\.css">/,
@@ -77,7 +77,7 @@ test('unknown routes are noindex, with no canonical or local-business markup', a
 	assert.ok(!html.includes('id="structured-data"'))
 	assert.match(html, /Page not found/)
 	assert.equal(pageForPath('/does-not-exist').noindex, true)
-	assert.equal(pageForPath('/contact/?utm_source=google#details').path, '/contact')
+	assert.equal(pageForPath('/contact/?utm_source=google#details').path, '/contact/')
 })
 
 test('metadata escapes markup and JSON-LD cannot terminate its script', () => {
@@ -93,7 +93,7 @@ test('metadata escapes markup and JSON-LD cannot terminate its script', () => {
 })
 
 test('price page never advertises unavailable back-glass repairs as free and shows both battery options', async () => {
-	const html = await htmlFor({ path: '/repair-prices' })
+	const html = await htmlFor({ path: '/repair-prices/' })
 	const table = html.split('<tbody>')[1].split('</tbody>')[0]
 	assert.ok(!table.includes('$0'), 'Public price table must not quote an unavailable repair at zero')
 	assert.match(table, /iPhone back glass repair[\s\S]*?\$120/)
@@ -110,15 +110,24 @@ test('home page presents the calculator before contact and replaces the empty ze
 	assert.ok(html.includes('12-month repair warranty'))
 })
 
-test('generated Render rules point every clean URL at its own prerendered document', async () => {
+test('legacy URLs resolve to each canonical directory without a catch-all or redirect loop', async () => {
 	const routes = JSON.parse(await readFile('dist/render-routes.json', 'utf8'))
-	for (const page of pages.filter((item) => item.path !== '/')) {
-		for (const source of [page.path, `${page.path}/`]) {
-			const rule = routes.find((item) => item.source === source)
-			assert.equal(rule?.type, 'rewrite', source)
-			const html = await readFile(`dist${rule.destination}`, 'utf8')
-			assert.ok(html.includes(`data-prerendered="${page.path}"`), source)
-			assert.ok(html.includes(`rel="canonical" href="${business.url}${page.path}"`), source)
-		}
+	const redirects = new Map(routes.map(({ source, destination }) => [source, destination]))
+	assert.equal(redirects.size, routes.length)
+	assert.equal(redirects.get('/calculator'), '/repair-prices/')
+	assert.equal(redirects.get('/calculator/'), '/repair-prices/')
+	for (const { source, type, destination } of routes) {
+		assert.equal(type, 'redirect')
+		assert.ok(!source.includes('*') && !redirects.has(destination))
+		assert.equal(pageForPath(destination).path, destination)
+	}
+	for (const page of pages.filter(({ path }) => path !== '/')) {
+		assert.ok(page.path.endsWith('/'))
+		const legacy = page.path.slice(0, -1)
+		assert.equal(redirects.get(legacy), page.path)
+		assert.equal(pageForPath(legacy + '?a=b#quote'), page)
+		const html = await htmlFor(page)
+		assert.ok(html.includes(`data-prerendered="${page.path}"`), page.path)
+		assert.equal(await readFile(`dist${legacy}.html`, 'utf8'), html)
 	}
 })

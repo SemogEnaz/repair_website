@@ -26,7 +26,7 @@
         </fieldset>
 
         <!-- Selected services summary -->
-        <RouterLink v-if="quote.model && !quote.services.length" to="/contact" class="tech-button py-2">Contact us for iPhone {{ quote.model }} pricing</RouterLink>
+        <RouterLink v-if="quote.model && !quote.services.length" to="/contact/" class="tech-button py-2">Contact us for iPhone {{ quote.model }} pricing</RouterLink>
         <ServiceSummary :quote="quote"/>
 
         <!-- Contact form information -->

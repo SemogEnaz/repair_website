@@ -33,9 +33,9 @@
       <p class="font-bold">{{ business.name }}</p>
       <p class="mt-2">{{ business.hours }} · By appointment</p>
       <nav class="flex flex-wrap gap-x-5 gap-y-3 mt-4" aria-label="Footer">
-        <RouterLink to="/repair-prices" class="underline">Repair prices</RouterLink>
-        <RouterLink to="/contact" class="underline">Contact &amp; directions</RouterLink>
-        <RouterLink to="/about" class="underline">About &amp; warranty</RouterLink>
+        <RouterLink to="/repair-prices/" class="underline">Repair prices</RouterLink>
+        <RouterLink to="/contact/" class="underline">Contact &amp; directions</RouterLink>
+        <RouterLink to="/about/" class="underline">About &amp; warranty</RouterLink>
         <a :href="business.googleProfile" target="_blank" rel="noopener noreferrer" class="underline">Google reviews</a>
       </nav>
     </footer>
@@ -67,9 +67,9 @@ const isHome = computed(() => route.name === 'home');
 
 const pages = [
   ['/', 'Home', '🏠'],
-  ['/repair-prices', 'Prices', '🛠️'],
-  ['/contact', 'Contact', '☎️'],
-  ['/buy', 'Buy', '📱'],
+  ['/repair-prices/', 'Prices', '🛠️'],
+  ['/contact/', 'Contact', '☎️'],
+  ['/buy/', 'Buy', '📱'],
 ];
 
 </script>

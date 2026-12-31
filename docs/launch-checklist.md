@@ -13,13 +13,17 @@ In Render, confirm:
 | Build command | `npm ci && npm run build` |
 | Publish directory | `dist` |
 
-The build generates a complete route table at `dist/render-routing.md` (and JSON at `dist/render-routes.json`).
-Apply the listed rules in **Redirects/Rewrites**, above the existing `/* → /index.html` fallback.
-Each clean page URL must serve its own `/page/index.html` file; it must not return the homepage first.
-These files describe settings for the existing service. They do not create a new Render service or automatically change Dashboard settings.
+The site links to directory URLs such as `/iphone-screen-repair-clayton/`. Each has its own
+`index.html`, canonical URL and sitemap entry. The build also emits matching flat HTML files.
 
-After deployment, run `npm run verify:site`. It checks page HTML, canonical URLs, titles,
-trailing-slash routes, sitemap and robots.txt without executing JavaScript.
+In the existing Render static site, open **Redirects/Rewrites**. Replace the old page rules with
+the exact redirects in `dist/render-routing.md` (also in `dist/render-routes.json`). Remove the
+`/* → /index.html` rewrite so that missing URLs can return the built 404 page. Preserve unrelated rules.
+The generated files do not automatically change the Render dashboard.
+
+After publishing, run `npm run verify:site` to check the HTML returned for both URL forms,
+titles, canonical URLs, sitemap and robots.txt without JavaScript. For a local check, start
+`npm run preview` and pass its URL to `npm run verify:site -- http://localhost:4173`.
 
 Render reference: https://render.com/docs/redirects-rewrites
 

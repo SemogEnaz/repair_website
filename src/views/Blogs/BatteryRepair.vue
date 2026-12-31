@@ -14,7 +14,7 @@
 		</p>
 
 		<div class="mt-8 flex justify-center">
-			<RouterLink to="/iphone-battery-replacement-clayton" class="tech-button sm:px-8 px-5 py-3">
+			<RouterLink to="/iphone-battery-replacement-clayton/" class="tech-button sm:px-8 px-5 py-3">
 				Book a Battery Replacement Today
 			</RouterLink>
 		</div>
@@ -97,7 +97,7 @@
 	</p>
 
 	<div class="mt-8 flex justify-center">
-		<RouterLink to="/iphone-battery-replacement-clayton" class="tech-button sm:px-8 px-5 py-3">
+		<RouterLink to="/iphone-battery-replacement-clayton/" class="tech-button sm:px-8 px-5 py-3">
 			Book a Battery Replacement Today
 		</RouterLink>
 	</div>

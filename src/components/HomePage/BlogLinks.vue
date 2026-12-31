@@ -17,6 +17,6 @@
 
 <script setup>
 const blogs = [
-	['Understanding iPhone battery health', '/battery']
+	['Understanding iPhone battery health', '/battery/']
 ]
 </script>

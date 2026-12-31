@@ -22,7 +22,7 @@
 
     <div class="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm">
       <a :href="business.googleProfile" target="_blank" rel="noopener noreferrer" class="text-blue-300 underline">Read our Google reviews</a>
-      <RouterLink to="/about" class="text-blue-300 underline">About us &amp; warranty</RouterLink>
+      <RouterLink to="/about/" class="text-blue-300 underline">About us &amp; warranty</RouterLink>
     </div>
 
   </section>

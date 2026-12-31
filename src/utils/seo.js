@@ -11,35 +11,35 @@ export const pages = [
 	},
 	...services,
 	{
-		path: '/repair-prices',
+		path: '/repair-prices/',
 		title: 'iPhone Repair Prices Clayton | Instant Repair Estimate',
 		description:
 			'Compare iPhone screen, battery, back glass and charging port repair estimates in Clayton. Select your model and parts options, then request an appointment.',
 		label: 'Repair prices',
 	},
 	{
-		path: '/contact',
+		path: '/contact/',
 		title: 'Contact iPhone Repair Clayton | Phone, Hours & Directions',
 		description:
 			'Call or WhatsApp 0411 969 004 to book an iPhone repair. Visit 2 Greenfield Drive, Clayton VIC 3168 by appointment. Open daily, 9 am–8 pm.',
 		label: 'Contact',
 	},
 	{
-		path: '/about',
+		path: '/about/',
 		title: 'About iPhone Repair Clayton | Local Repairs & Warranty',
 		description:
 			'Learn about iPhone Repair Clayton, our repair process, parts and 12-month repair warranty. Find us at 2 Greenfield Drive, Clayton, by appointment.',
 		label: 'About',
 	},
 	{
-		path: '/buy',
+		path: '/buy/',
 		title: 'Second-Hand iPhones Clayton | Buy & Trade In',
 		description:
 			'Browse available second-hand iPhones for pickup in Clayton. View current Marketplace listings or contact iPhone Repair Clayton about an iPhone trade-in.',
 		label: 'Buy & trade in',
 	},
 	{
-		path: '/battery',
+		path: '/battery/',
 		title: 'iPhone Battery Health Guide | iPhone Repair Clayton',
 		description:
 			'Understand iPhone Battery Health, common signs of battery ageing and when to consider replacement. Explore local battery repair options in Clayton.',
@@ -54,7 +54,7 @@ export const notFoundPage = {
 }
 
 export function pageForPath(path) {
-	const cleanPath = path.split(/[?#]/)[0].replace(/\/+$/, '') || '/'
+	const cleanPath = path.split(/[?#]/)[0].replace(/\/*$/, '/')
 	return pages.find((page) => page.path === cleanPath) || notFoundPage
 }
 

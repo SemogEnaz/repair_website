@@ -7,7 +7,7 @@
 			</h1>
 			<p class="tech-muted mt-4 leading-relaxed">{{ service.intro }}</p>
 			<div class="flex flex-wrap gap-3 mt-6">
-				<RouterLink to="/repair-prices#quote" class="tech-button px-5 py-3"
+				<RouterLink to="/repair-prices/#quote" class="tech-button px-5 py-3"
 					>Get a repair estimate</RouterLink
 				>
 				<a
@@ -34,7 +34,7 @@
 			</div>
 			<RouterLink
 				v-if="service.key === 'battery'"
-				to="/battery"
+				to="/battery/"
 				class="inline-block text-blue-300 underline mt-5"
 				>Read our iPhone battery health guide</RouterLink
 			>

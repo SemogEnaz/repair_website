@@ -9,24 +9,24 @@ export function createSiteRouter(server = false) {
 			: createWebHistory(import.meta.env.BASE_URL),
 		routes: [
 			{ path: '/', name: 'home', component: HomePage },
-			{ path: '/about', name: 'about', component: () => import('@/views/AboutView.vue') },
-			{ path: '/buy', name: 'buy', component: () => import('@/views/BuyView.vue') },
+			{ path: '/about/', name: 'about', component: () => import('@/views/AboutView.vue') },
+			{ path: '/buy/', name: 'buy', component: () => import('@/views/BuyView.vue') },
 			{
-				path: '/battery',
+				path: '/battery/',
 				name: 'battery',
 				component: () => import('@/views/Blogs/BatteryRepair.vue'),
 			},
 			{
-				path: '/contact',
+				path: '/contact/',
 				name: 'contact',
 				component: () => import('@/views/ContactView.vue'),
 			},
 			{
-				path: '/repair-prices',
+				path: '/repair-prices/',
 				name: 'prices',
 				component: () => import('@/views/PricesView.vue'),
 			},
-			{ path: '/calculator', redirect: '/repair-prices' },
+			{ path: '/calculator', redirect: '/repair-prices/' },
 			...services.map((service) => ({
 				path: service.path,
 				component: () => import('@/views/ServiceView.vue'),

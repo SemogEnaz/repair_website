@@ -22,10 +22,14 @@ try {
 				'<div id="app"></div>',
 				`<div id="app" data-prerendered="${page.path}">${content}</div>`,
 			)
-		await writeFile(page.path === '/' ? 'dist/index.html' : `dist${page.path}.html`, html)
-		if (page.path !== '/' && !page.noindex) {
+		if (page.noindex) {
+			await writeFile('dist/404.html', html)
+		} else {
+			// Use directory indexes as the canonical documents on Render.
 			await mkdir(`dist${page.path}`, { recursive: true })
-			await writeFile(`dist${page.path}/index.html`, html)
+			await writeFile(`dist${page.path}index.html`, html)
+			// Also support hosts such as Vite preview that resolve /page to /page.html.
+			if (page.path !== '/') await writeFile(`dist${page.path.slice(0, -1)}.html`, html)
 		}
 	}
 	const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((page) => `  <url><loc>${escapeHtml(business.url + page.path)}</loc></url>`).join('\n')}\n</urlset>\n`
@@ -34,23 +38,25 @@ try {
 		'dist/robots.txt',
 		`User-agent: *\nAllow: /\n\nSitemap: ${business.url}/sitemap.xml\n`,
 	)
-	// Dashboard routing must serve each generated page, not the home SPA document.
-	const routes = pages.filter((page) => page.path !== '/').flatMap((page) => [
-		{ type: 'rewrite', source: page.path, destination: `${page.path}/index.html` },
-		{ type: 'rewrite', source: `${page.path}/`, destination: `${page.path}/index.html` },
-	])
-	routes.unshift({ type: 'redirect', source: '/calculator', destination: '/repair-prices' })
+	// Redirect only known legacy paths. A wildcard also catches assets and missing pages.
+	const routes = [
+		{ type: 'redirect', source: '/calculator', destination: '/repair-prices/' },
+		{ type: 'redirect', source: '/calculator/', destination: '/repair-prices/' },
+		...pages.filter((page) => page.path !== '/').map(({ path }) => ({
+			type: 'redirect', source: path.slice(0, -1), destination: path,
+		})),
+	]
 	await writeFile('dist/render-routes.json', JSON.stringify(routes, null, 2) + '\n')
 	await writeFile('dist/render-routing.md', [
 		'# Render routing for this build',
 		'',
 		'Use the existing static site. Build command: `npm ci && npm run build`. Publish directory: `dist`.',
-		'In Redirects/Rewrites, add the following rules above any `/* → /index.html` fallback.',
+		'Replace old page rewrites with these redirects. Remove the `/* → /index.html` fallback.',
 		'Existing files (including assets, robots.txt and sitemap.xml) should remain directly accessible.',
 		'',
 		'| Source | Destination | Action |',
 		'| --- | --- | --- |',
-		...routes.map((route) => `| ${route.source} | ${route.destination} | ${route.type === 'rewrite' ? 'Rewrite' : 'Redirect'} |`),
+		...routes.map((route) => `| ${route.source} | ${route.destination} | Redirect |`),
 		'',
 		'After redeploying, run `npm run verify:site` to check the initial HTML without JavaScript.',
 		'',

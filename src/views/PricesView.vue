@@ -52,7 +52,7 @@
 				Plus, Pro and Pro Max variants. If your model is not listed, contact us to check
 				whether we can source the part and quote the repair.
 			</p>
-			<RouterLink to="/contact" class="inline-block text-blue-300 underline mt-3"
+			<RouterLink to="/contact/" class="inline-block text-blue-300 underline mt-3"
 				>Ask about your iPhone model</RouterLink
 			>
 		</section>

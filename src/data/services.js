@@ -2,7 +2,7 @@ import { REPAIR_TIME_MINUTES, REPAIR_SERVICE, formatRepairTime } from '../utils/
 
 export const services = [
 	{
-		path: '/iphone-screen-repair-clayton',
+		path: '/iphone-screen-repair-clayton/',
 		key: 'screen',
 		label: 'iPhone screen repair',
 		title: 'iPhone Screen Repair Clayton | Screen Replacement',
@@ -38,7 +38,7 @@ export const services = [
 		],
 	},
 	{
-		path: '/iphone-battery-replacement-clayton',
+		path: '/iphone-battery-replacement-clayton/',
 		key: 'battery',
 		label: 'iPhone battery replacement',
 		title: 'iPhone Battery Replacement Clayton | Prices & Booking',
@@ -74,7 +74,7 @@ export const services = [
 		],
 	},
 	{
-		path: '/iphone-back-glass-repair-clayton',
+		path: '/iphone-back-glass-repair-clayton/',
 		key: 'back glass',
 		label: 'iPhone back glass repair',
 		title: 'iPhone Back Glass Repair Clayton | Replacement Quotes',
@@ -110,7 +110,7 @@ export const services = [
 		],
 	},
 	{
-		path: '/iphone-charging-port-repair-clayton',
+		path: '/iphone-charging-port-repair-clayton/',
 		key: 'charge port',
 		label: 'iPhone charging port repair',
 		title: 'iPhone Charging Port Repair Clayton | Charging Problems',
