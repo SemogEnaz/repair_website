@@ -1,10 +1,11 @@
 <template>
-	<div class="price-card w-full sm:w-1/3 flex flex-col justify-between py-4 px-2">
+	<div class="price-card w-full flex flex-wrap items-center justify-center gap-x-6 gap-y-1 py-3 px-2">
 		<template v-if="hasEstimate">
-			<p class="rolling-price text-center font-bold text-5xl sm:text-6xl">${{ animatedPrice }}</p>
-			<p class="tech-muted text-xs text-center">Estimated time: {{ formattedTime }}</p>
+			<span class="sr-only" role="status">Estimated total ${{ finalPrice }}, {{ formattedTime }}</span>
+			<p aria-hidden="true" class="rolling-price text-center font-bold text-3xl sm:text-4xl">${{ animatedPrice }}</p>
+			<p class="tech-muted text-sm text-center">Est. time {{ formattedTime }}</p>
 		</template>
-		<p v-else class="tech-muted text-sm text-center py-4">
+		<p v-else class="tech-muted text-sm text-center">
 			{{ quote.model && !quote.services.length ? 'Pricing available on request.' : 'Select your model and repair to see an estimate.' }}
 		</p>
 	</div>
@@ -14,14 +15,14 @@
 import { ref, computed, watch, onBeforeUnmount } from 'vue';
 import { calculateRepairPrice, calculateRepairTime, formatRepairTime, getSelectedServices } from '@/utils/pricing';
 
-const quote = defineModel();
+const { quote } = defineProps({ quote: { type: Object, required: true } })
 
-const hasEstimate = computed(() => Boolean(quote.value.model && getSelectedServices(quote.value).length));
-const formattedTime = computed(() => formatRepairTime(calculateRepairTime(quote.value)));
+const hasEstimate = computed(() => Boolean(quote.model && getSelectedServices(quote).length));
+const formattedTime = computed(() => formatRepairTime(calculateRepairTime(quote)));
 
 const animatedPrice = ref(0)
 
-const finalPrice = computed(() => calculateRepairPrice(quote.value))
+const finalPrice = computed(() => calculateRepairPrice(quote))
 let animationFrame
 
 onBeforeUnmount(() => {
@@ -31,13 +32,6 @@ onBeforeUnmount(() => {
 watch(finalPrice, (newPrice) => {
   const start = animatedPrice.value
   const end = newPrice || 0
-
-  if (quote.value.price !== end) {
-    quote.value = {
-      ...quote.value,
-      price: end
-    }
-  }
 
   if (!import.meta.env.SSR && animationFrame !== undefined) cancelAnimationFrame(animationFrame)
 

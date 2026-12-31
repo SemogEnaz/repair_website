@@ -1,21 +1,19 @@
 <template>
-  <div class="grid w-full grid-cols-2 gap-2 sm:flex sm:w-1/3 sm:flex-col">
+  <div class="service-grid grid w-full grid-cols-2 gap-2">
     <button
       v-for="option in options"
       :key="option.value"
+      type="button"
       @click="toggleService(option.position)"
       :aria-pressed="Boolean(quote.selectedServices[option.position])"
       :class="[
         'service-button w-full py-2',
-        option.sharesRow ? 'col-span-1' : 'col-span-2',
+        option.fullRow ? 'col-span-2' : '',
         quote.selectedServices[option.position] ? 'selected font-bold' : '',
-		progress == 1 ? 'needs-attention' : ''
       ]"
     >
       <span class="service-label" :class="{
         'has-premium-feature': option.value !== REPAIR_SERVICE.SCREEN && option.featureVisible && option.premiumFeature,
-        'max-sm:translate-x-1': option.sharesRow && option.value === REPAIR_SERVICE.BACK_GLASS,
-        'max-sm:-translate-x-1': option.sharesRow && option.value === REPAIR_SERVICE.HOUSING,
       }">
         <span>{{ option.label }}</span>
         <span v-if="option.value === REPAIR_SERVICE.SCREEN" class="screen-tag"
@@ -36,32 +34,26 @@
 
 <script setup lang="js">
 import { computed } from 'vue';
-import { normalizeModelName, REPAIR_SERVICE } from '@/utils/pricing';
+import { REPAIR_SERVICE } from '@/utils/pricing';
+import { premiumFeatures } from '@/utils/repairQuote.js';
 const quote = defineModel('quote');
-const progress = defineModel('progress')
 const { Alert } = defineProps(['Alert']);
 
-const hasRearRepairPair = computed(() =>
-  quote.value.services.includes(REPAIR_SERVICE.BACK_GLASS) &&
-  quote.value.services.includes(REPAIR_SERVICE.HOUSING)
-);
-
-const premiumFeatures = computed(() => {
-  const model = normalizeModelName(quote.value.model);
+const premiumTags = computed(() => {
+  const { oled, diagnostics } = premiumFeatures(quote.value.model)
   return {
-    [REPAIR_SERVICE.SCREEN]: model !== '11' ? '(OLED)' : '',
-    [REPAIR_SERVICE.BATTERY]: model && !model.startsWith('11') ? '(DIAGNOSABLE)' : '',
-  };
-});
+    [REPAIR_SERVICE.SCREEN]: oled ? '(OLED)' : '',
+    [REPAIR_SERVICE.BATTERY]: diagnostics ? '(DIAGNOSABLE)' : '',
+  }
+})
 
 const options = computed(() =>
   quote.value.services.map((service, index) => ({
     label: service.charAt(0).toUpperCase() + service.slice(1),
     value: service,
-    sharesRow: hasRearRepairPair.value &&
-      (service === REPAIR_SERVICE.BACK_GLASS || service === REPAIR_SERVICE.HOUSING),
-    premiumFeature: service === REPAIR_SERVICE.SCREEN && !quote.value.isPremium ? '(LCD)' : premiumFeatures.value[service],
-    featureVisible: service === REPAIR_SERVICE.SCREEN || (quote.value.isPremium && premiumFeatures.value[service]),
+    fullRow: index === quote.value.services.length - 1 && index % 2 === 0,
+    premiumFeature: service === REPAIR_SERVICE.SCREEN && !quote.value.isPremium ? '(LCD)' : premiumTags.value[service],
+    featureVisible: service === REPAIR_SERVICE.SCREEN || (quote.value.isPremium && premiumTags.value[service]),
     position: index,
   }))
 );
@@ -80,12 +72,30 @@ const toggleService = (index) => {
     selectedServices: updatedServices
   }
 
-  progress.value += 1
 }
 
 </script>
 
 <style lang="css" scoped>
+.service-grid .service-button {
+  min-width: 0;
+  padding: 10px 4px;
+  font-size: 0.9375rem;
+}
+@media (max-width: 480px) {
+  .service-label.has-premium-feature {
+    flex-direction: column;
+    align-items: center;
+    transform: none !important;
+  }
+  .service-label.has-premium-feature .premium-feature-text { padding-left: 0; }
+}
+@media (max-width: 360px) {
+  .service-grid .service-button { font-size: .85rem; }
+}
+.fade-enter-active, .fade-leave-active { transition: opacity .2s; }
+.fade-enter-from, .fade-leave-to { opacity: 0; }
+
 .service-label {
   --indicator-gap: 0.35rem;
   display: inline-flex;

@@ -1,106 +1,70 @@
 <template>
-	<div class="flex flex-col items-center justify-center gap-1 flex-start h-full">
-        <p class="">Parts quality:</p>
-
-        <div class="flex items-center gap-2">
-			<input type="checkbox" v-model="quote.isPremium" aria-label="Use Premium parts">
-
-			<div class="label-wrapper">
-				<transition name="fade" mode="out-in">
-					<p :key="quote.isPremium">
-						{{ quote.isPremium ? 'Premium' : 'Budget' }}
-					</p>
-				</transition>
-			</div>
-        </div>
-        <p class="tech-muted mt-2 max-w-full text-center text-xs leading-relaxed">
-          Genuine screens &amp; batteries on request
-        </p>
+  <fieldset v-if="parts" class="min-w-0">
+    <legend class="sr-only">Compare parts quality and total repair prices</legend>
+    <div class="grid grid-cols-2 gap-2">
+      <label v-for="premium in [false, true]" :key="String(premium)"
+        class="tier" :class="{ selected: quote.isPremium === premium }">
+        <span class="flex items-center gap-2 font-bold">
+          <input v-model="quote.isPremium" type="radio" name="quality" :value="premium"
+            class="size-4 accent-blue-400" />
+          {{ premium ? 'Premium' : 'Budget' }}
+        </span>
+        <strong class="price">${{ premium ? parts.premium : parts.budget }}</strong>
+        <span v-if="premium" class="recommendation">Recommended</span>
+        <span v-else class="tech-muted text-xs">Lowest price</span>
+        <span v-if="parts.screen" class="detail">
+          {{ premium ? (parts.oled ? 'OLED for deeper blacks and richer colours' : 'Premium screen') : 'LCD screen' }}
+        </span>
+        <span v-if="parts.battery" class="detail">
+          {{ premium ? (parts.diagnostics ? 'Battery with diagnostic support' : 'Premium battery') : 'Standard battery' }}
+        </span>
+      </label>
     </div>
+    <p class="mt-2 text-center text-xs tech-muted">Both options include a 12-month repair warranty.</p>
+    <button v-if="!quote.isPremium && parts.difference > 0"
+      class="upgrade" type="button" @click="quote.isPremium = true">
+      Upgrade to {{ parts.oled && !parts.battery ? 'OLED' : 'Premium' }} for ${{ parts.difference }} more
+      <span aria-hidden="true"> →</span>
+    </button>
+  </fieldset>
 </template>
 
-<script setup lang="js">
-const quote = defineModel();
+<script setup>
+import { computed } from 'vue'
+import { compareParts } from '@/utils/repairQuote.js'
+
+const quote = defineModel()
+const parts = computed(() => compareParts(quote.value))
 </script>
 
-<style lang="css">
-input[type="checkbox"] {
-  position: relative;
-  width: 72px;
-  height: 38px;
-  appearance: none;
-  -webkit-appearance: none;
-
-  background: linear-gradient(
-    180deg,
-    rgba(30, 41, 59, 0.95),
-    rgba(15, 23, 42, 0.95)
-  );
-
-  border: 1px solid rgba(148, 163, 184, 0.15);
-  border-radius: 999px;
-
+<style scoped>
+.tier {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: clamp(8px, 2.8vw, 16px);
+  background: var(--surface-2);
   cursor: pointer;
-  transition: all 0.25s ease;
-
-  box-shadow:
-    inset 0 1px 2px rgba(255,255,255,0.05),
-    inset 0 -2px 6px rgba(0,0,0,0.35),
-    0 0 0 rgba(59,130,246,0);
+  font-size: .9375rem;
 }
-
-input[type="checkbox"]::before {
-  content: "";
-
-  position: absolute;
-  top: 3px;
-  left: 3px;
-
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-
-  background: linear-gradient(
-    180deg,
-    rgba(255,255,255,0.95),
-    rgba(226,232,240,0.95)
-  );
-
-  transition: all 0.25s ease;
-
-  box-shadow:
-    0 2px 8px rgba(0,0,0,0.35),
-    inset 0 1px 1px rgba(255,255,255,0.4);
+.tier.selected {
+  border-color: var(--accent-strong);
+  background: rgb(37 99 235 / 19%);
+  box-shadow: inset 0 0 0 1px var(--accent-strong);
 }
-
-input[type="checkbox"]:checked {
-  background: linear-gradient(135deg, var(--accent), #2563eb);
-  border-color: rgba(191, 219, 254, 0.6);
-  box-shadow:
-    0 0 16px rgba(59,130,246,0.25),
-    inset 0 1px 2px rgba(255,255,255,0.08);
+.tier:focus-within { outline: 2px solid #bfdbfe; outline-offset: 2px; }
+.price { font-size: 1.65rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.detail { font-size: .8125rem; line-height: 1.35; color: var(--muted); }
+.recommendation { color: #93c5fd; font-size: .75rem; font-weight: 700; }
+.upgrade {
+  width: 100%;
+  padding: 10px 0;
+  font-size: .875rem;
+  font-weight: 700;
+  color: #93c5fd;
 }
-
-input[type="checkbox"]:checked::before {
-  transform: translateX(34px);
-}
-
-.label-wrapper {
-  min-width: 80px;
-}
-
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-
-.fade-enter-from {
-  opacity: 0;
-  transform: translateY(-4px);
-}
-
-.fade-leave-to {
-  opacity: 0;
-  transform: translateY(-4px);
-}
+.upgrade:hover { text-decoration: underline; }
 </style>
