@@ -71,9 +71,7 @@ const toggleService = (index) => {
     ...quote.value,
     selectedServices: updatedServices
   }
-
 }
-
 </script>
 
 <style lang="css" scoped>
@@ -83,10 +81,10 @@ const toggleService = (index) => {
   font-size: 0.9375rem;
 }
 @media (max-width: 480px) {
-  .service-label.has-premium-feature {
+  .service-grid .service-label.has-premium-feature {
     flex-direction: column;
     align-items: center;
-    transform: none !important;
+    transform: none;
   }
   .service-label.has-premium-feature .premium-feature-text { padding-left: 0; }
 }
@@ -169,7 +167,6 @@ const toggleService = (index) => {
   }
 }
 
-.selector-button,
 .service-button {
   border: 1px solid rgba(148, 163, 184, 0.16);
   border-radius: var(--radius-md);
@@ -180,14 +177,12 @@ const toggleService = (index) => {
     background 0.2s ease;
 }
 
-.selector-button.selected,
 .service-button.selected {
   border-color: rgba(191, 219, 254, 0.6);
   background: linear-gradient(135deg, var(--accent), #2563eb);
   box-shadow: var(--shadow-blue);
 }
 
-.selector-button:hover,
 .service-button:hover {
   border-color: rgba(147, 197, 253, 0.42);
   transform: translateY(-1px);

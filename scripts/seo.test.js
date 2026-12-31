@@ -2,6 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile, access } from 'node:fs/promises'
 import { pages, pageForPath, renderHead } from '../src/utils/seo.js'
+import { services } from '../src/data/services.js'
+import { modelsForService } from '../src/utils/repairQuote.js'
+import { formatRepairTime, getRepairPriceRange, REPAIR_TIME_MINUTES } from '../src/utils/pricing.js'
 import { business } from '../src/data/business.js'
 
 const htmlFor = (page) =>
@@ -129,5 +132,21 @@ test('legacy URLs resolve to each canonical directory without a catch-all or red
 		const html = await htmlFor(page)
 		assert.ok(html.includes(`data-prerendered="${page.path}"`), page.path)
 		assert.equal(await readFile(`dist${legacy}.html`, 'utf8'), html)
+	}
+})
+
+test('service pages show current estimates, compatible models and a phone link before hydration', async () => {
+	for (const service of services) {
+		const html = await htmlFor(service)
+		const body = html.split('<main')[1].split('</main>')[0]
+		const time = formatRepairTime(REPAIR_TIME_MINUTES[service.key])
+		assert.ok(body.includes('$' + getRepairPriceRange(service.key).min + '</dd>'), service.path)
+		assert.ok(body.includes(time + '</dd>'), service.path)
+		assert.ok(service.sections.some(({ text }) => text.includes(time)), service.path)
+		assert.ok(body.includes('Select your iPhone model'))
+		const models = [...body.matchAll(/<option[^>]*>iPhone ([^<]+)<\/option>/g)].map((match) => match[1])
+		assert.deepEqual(models, modelsForService(service.key))
+		assert.ok(body.includes('href="tel:' + business.phone + '"'))
+		assert.ok(!body.includes('Get a repair estimate</a>'))
 	}
 })

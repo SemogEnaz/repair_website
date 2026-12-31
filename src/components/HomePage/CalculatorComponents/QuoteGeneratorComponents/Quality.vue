@@ -1,6 +1,6 @@
 <template>
   <fieldset v-if="parts" class="min-w-0">
-    <legend class="sr-only">Compare parts quality and total repair prices</legend>
+    <legend class="mb-2 text-center w-full text-sm font-semibold">Compare repair totals</legend>
     <div class="grid grid-cols-2 gap-2">
       <label v-for="premium in [false, true]" :key="String(premium)"
         class="tier" :class="{ selected: quote.isPremium === premium }">
@@ -42,6 +42,7 @@ const parts = computed(() => compareParts(quote.value))
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  text-align: left;
   gap: 4px;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);

@@ -11,7 +11,7 @@ export const services = [
 			'Cracked iPhone screen? Compare screen replacement estimates and parts options at iPhone Repair Clayton. Call 0411 969 004 to book at 2 Greenfield Drive.',
 		summary:
 			'Cracked glass, display lines or unresponsive touch? Explore screen replacement and compare budget and premium parts.',
-		intro: 'A cracked screen can make everyday tasks difficult, whether you are reading messages, working or finding your way around. We offer iPhone screen replacement by appointment at 2 Greenfield Drive in Clayton.',
+		intro: 'Select your model to compare screen options and request a repair time.',
 		sections: [
 			{
 				heading: 'Is a screen replacement the right repair?',
@@ -19,11 +19,11 @@ export const services = [
 			},
 			{
 				heading: 'Budget and premium screen options',
-				text: 'Our estimate calculator lets you compare budget and premium screen options for the listed iPhone models. Ask about the differences for your exact model before booking, including display appearance and which features the replacement supports.',
+				text: 'Budget screens use LCD. Where available, Premium OLED screens offer deeper blacks and richer colours. Both options include a 12-month repair warranty.',
 			},
 			{
 				heading: 'Repair time and preparation',
-				text: 'The calculator allows about 30 minutes for a screen replacement. We confirm the repair window and parts availability when you book. Back up your iPhone beforehand if you can, and let us know about any other damage.',
+				text: `A screen replacement usually takes ${formatRepairTime(REPAIR_TIME_MINUTES[REPAIR_SERVICE.SCREEN])}. We confirm part availability and the repair time when you book. Back up your iPhone beforehand if you can and let us know about any other damage.`,
 			},
 		],
 		faqs: [
@@ -47,7 +47,7 @@ export const services = [
 			'iPhone battery draining quickly? Get a battery replacement estimate from iPhone Repair Clayton. Appointment repairs at 2 Greenfield Drive. Call 0411 969 004.',
 		summary:
 			'Battery draining quickly or struggling to last the day? Check replacement estimates and what to tell us before your appointment.',
-		intro: 'If your iPhone needs charging more often than it used to, an ageing battery may be part of the problem. We offer battery replacement by appointment in Clayton and can discuss whether it is a sensible next step for your phone.',
+		intro: 'Select your model to compare battery prices and request an appointment.',
 		sections: [
 			{
 				heading: 'What to tell us about your battery',
@@ -55,7 +55,7 @@ export const services = [
 			},
 			{
 				heading: 'Replacement estimates and timing',
-				text: 'Select your model and Battery in the quote calculator for an estimate. The calculator allows around 30 minutes for a battery replacement on its own. Parts availability, the condition of the phone and any extra repairs affect the confirmed appointment.',
+				text: `Allow about ${formatRepairTime(REPAIR_TIME_MINUTES[REPAIR_SERVICE.BATTERY])} for a battery replacement. We confirm the timing when you book, including any additional repairs.`,
 			},
 			{
 				heading: 'Before your appointment',
@@ -83,7 +83,7 @@ export const services = [
 			'Broken iPhone back glass? Get a replacement estimate and confirm repair options with iPhone Repair Clayton. Book an appointment on 0411 969 004.',
 		summary:
 			'Broken rear glass? Send your model and a photo of the damage to discuss replacement options and the repair time.',
-		intro: 'Cracked rear glass needs a different repair from a broken front screen. We offer iPhone back glass repairs in Clayton, with the repair option and timing confirmed for your model when you book.',
+		intro: 'Select your model for a glass-only estimate. Send a photo of the damage before you visit.',
 		sections: [
 			{
 				heading: 'Show us the damage before you visit',
@@ -91,7 +91,7 @@ export const services = [
 			},
 			{
 				heading: 'How long does back glass repair take?',
-				text: `The online calculator allows approximately ${formatRepairTime(REPAIR_TIME_MINUTES[REPAIR_SERVICE.BACK_GLASS])} for back glass repair. Parts availability and the condition of your phone can affect the time required. Confirm the available option and collection time before your appointment.`,
+				text: `Allow about ${formatRepairTime(REPAIR_TIME_MINUTES[REPAIR_SERVICE.BACK_GLASS])} for back glass repair. Parts availability and the condition of your phone can affect the time required. Confirm the available option and collection time before your appointment.`,
 			},
 			{
 				heading: 'Combining repairs',
@@ -119,7 +119,7 @@ export const services = [
 			'iPhone not charging or cable connection unreliable? Discuss charging port repairs with iPhone Repair Clayton. Get an estimate and call 0411 969 004 to book.',
 		summary:
 			'Phone not charging or cable connection unreliable? Discuss the symptoms and check a charging port repair estimate.',
-		intro: 'When your iPhone will not charge reliably, the charging port is one possible cause. Contact us with the model and symptoms so we can discuss the problem before you book a charging port repair in Clayton.',
+		intro: 'Select your model for an estimate. We’ll check what’s causing the charging issue before replacing the port.',
 		sections: [
 			{
 				heading: 'Describe the charging problem',
@@ -131,7 +131,7 @@ export const services = [
 			},
 			{
 				heading: 'Charging port estimates and booking',
-				text: 'Choose your iPhone model and Charge port in the calculator. It allows around 40 minutes for this repair alone. Contact us to confirm parts availability, the quote and a suitable appointment at 2 Greenfield Drive.',
+				text: `Allow about ${formatRepairTime(REPAIR_TIME_MINUTES[REPAIR_SERVICE.CHARGE_PORT])} for a charging port replacement. We confirm parts availability, the quote and a time to visit us at 2 Greenfield Drive.`,
 			},
 		],
 		faqs: [

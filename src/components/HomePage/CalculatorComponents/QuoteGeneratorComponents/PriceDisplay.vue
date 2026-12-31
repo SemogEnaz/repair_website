@@ -3,7 +3,7 @@
 		<template v-if="hasEstimate">
 			<span class="sr-only" role="status">Estimated total ${{ finalPrice }}, {{ formattedTime }}</span>
 			<p aria-hidden="true" class="rolling-price text-center font-bold text-3xl sm:text-4xl">${{ animatedPrice }}</p>
-			<p class="tech-muted text-sm text-center">Est. time {{ formattedTime }}</p>
+			<p aria-hidden="true" class="tech-muted text-sm text-center">About {{ formattedTime }}</p>
 		</template>
 		<p v-else class="tech-muted text-sm text-center">
 			{{ quote.model && !quote.services.length ? 'Pricing available on request.' : 'Select your model and repair to see an estimate.' }}

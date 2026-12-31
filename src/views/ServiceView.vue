@@ -1,22 +1,31 @@
 <template>
 	<main id="main-content" class="p-5">
-		<section class="tech-panel p-6 sm:p-8">
-			<p class="tech-eyebrow">iPhone Repair Clayton</p>
+		<section class="tech-panel px-3 py-6 sm:p-8 text-center !backdrop-filter-none">
+			<p class="tech-eyebrow">Repairs by appointment</p>
 			<h1 class="text-3xl sm:text-4xl font-bold mt-2 tracking-tight">
 				{{ service.heading }}
 			</h1>
-			<p class="tech-muted mt-4 leading-relaxed">{{ service.intro }}</p>
-			<div class="flex flex-wrap gap-3 mt-6">
-				<RouterLink to="/repair-prices/#quote" class="tech-button px-5 py-3"
-					>Get a repair estimate</RouterLink
-				>
-				<a
-					:href="`tel:${business.phone}`"
-					class="tech-button secondary px-5 py-3"
-					@click="trackContact('phone')"
-					>Call {{ business.displayPhone }}</a
-				>
-			</div>
+			<dl class="grid grid-cols-2 max-w-sm mx-auto mt-5 divide-x divide-slate-600">
+				<div>
+					<dt class="tech-muted text-sm">Starting price</dt>
+					<dd class="text-xl min-[360px]:text-2xl font-bold">${{ startingPrice }}</dd>
+				</div>
+				<div>
+					<dt class="tech-muted text-sm">Estimated time</dt>
+					<dd class="text-xl min-[360px]:text-2xl font-bold">{{ repairTime }}</dd>
+				</div>
+			</dl>
+			<p class="tech-muted mt-4 mx-auto max-w-xl leading-relaxed">{{ service.intro }}</p>
+			<Calculator :key="service.key" :preset-service="service.key" />
+			<p v-if="service.key === REPAIR_SERVICE.BACK_GLASS" class="tech-muted mt-3 text-sm">
+				Model missing? You may need a
+				<RouterLink to="/repair-prices/" class="text-blue-300 underline">housing replacement</RouterLink>.
+			</p>
+			<a
+				:href="`tel:${business.phone}`"
+				class="tech-button secondary mt-3 w-full max-w-xl px-5 py-3"
+				@click="trackContact('phone')"
+			>Call {{ business.displayPhone }}</a>
 		</section>
 		<section
 			v-for="section in service.sections"
@@ -27,7 +36,7 @@
 			<p class="tech-muted mt-3 leading-relaxed">{{ section.text }}</p>
 		</section>
 		<section class="tech-panel p-6 mt-5">
-			<h2 class="text-2xl font-bold">Common questions</h2>
+			<h2 class="text-xl min-[360px]:text-2xl font-bold">Common questions</h2>
 			<div v-for="faq in service.faqs" :key="faq.question" class="mt-5">
 				<h3 class="font-bold">{{ faq.question }}</h3>
 				<p class="tech-muted mt-2 leading-relaxed">{{ faq.answer }}</p>
@@ -56,9 +65,14 @@
 	</main>
 </template>
 <script setup>
+import { computed } from 'vue'
+import Calculator from '@/components/HomePage/Calculator.vue'
+import { REPAIR_SERVICE, REPAIR_TIME_MINUTES, formatRepairTime, getRepairPriceRange } from '@/utils/pricing.js'
 import { business } from '@/data/business.js'
 import { services } from '@/data/services.js'
 import { trackContact } from '@/utils/analytics.js'
 import BusinessDetails from '@/components/BusinessDetails.vue'
-defineProps({ service: { type: Object, required: true } })
+const { service } = defineProps({ service: { type: Object, required: true } })
+const startingPrice = computed(() => getRepairPriceRange(service.key).min)
+const repairTime = computed(() => formatRepairTime(REPAIR_TIME_MINUTES[service.key]))
 </script>
