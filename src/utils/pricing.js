@@ -34,7 +34,7 @@ const basePrices = {
   screen: { budget: 100, premium: 140 },
   battery: { budget: 100, premium: 120 },
   housing: 170,
-  'charge port': 140,
+  'charge port': 150,
 }
 const rearGlassPrices = { ...basePrices, 'back glass': 120, housing: 140 }
 const series16And17 = {

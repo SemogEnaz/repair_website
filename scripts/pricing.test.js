@@ -61,7 +61,7 @@ test('iPhone 16 and 17 models offer the listed single repairs in both parts qual
     assert.ok(SUPPORTED_MODELS.includes(model), model)
     for (const [service, budget, premium] of [
       ['screen', screen, premiumScreen], ['battery', battery, premiumBattery],
-      ['charge port', 140, 140], ['back glass', 120, 120], ['housing', housing, housing],
+      ['back glass', 120, 120], ['housing', housing, housing],
     ]) {
       assert.equal(price(model, [service]), budget, model + ' budget ' + service)
       assert.equal(price(model, [service], true), premium, model + ' premium ' + service)
@@ -69,15 +69,22 @@ test('iPhone 16 and 17 models offer the listed single repairs in both parts qual
   }
 })
 
+test('charging port repairs cost $150 for every model and quality tier', () => {
+  for (const model of SUPPORTED_MODELS) {
+    assert.equal(price(model, ['charge port']), 150, model)
+    assert.equal(price(model, ['charge port'], true), 150, model)
+  }
+})
+
 test('bundle discounts are preserved and premium screen plus charging exceeds the floor', () => {
   assert.equal(price('13', ['screen', 'housing']), 250)
-  assert.equal(price('13', ['housing', 'charge port']), 240)
+  assert.equal(price('13', ['housing', 'charge port']), 250)
   assert.equal(price('13', ['screen', 'housing', 'battery']), 320)
   assert.equal(price('13', ['screen', 'housing', 'battery'], true), 380)
   assert.equal(price('15', ['screen', 'housing']), 220)
-  assert.equal(price('15', ['screen', 'charge port'], true), 280)
+  assert.equal(price('15', ['screen', 'charge port'], true), 290)
   assert.equal(price('15', ['screen', 'back glass']), 220)
-  assert.equal(price('15', ['back glass', 'charge port']), 260)
+  assert.equal(price('15', ['back glass', 'charge port']), 270)
 })
 
 test('back glass and housing cost $250 on supported iPhone 14 and 15 models', () => {
@@ -85,7 +92,7 @@ test('back glass and housing cost $250 on supported iPhone 14 and 15 models', ()
     assert.equal(price(model, ['back glass', 'housing']), 250, model)
     assert.equal(price(model, ['back glass', 'housing'], true), 250, model)
     assert.equal(price(model, ['screen', 'back glass', 'housing']), 330, model)
-    assert.equal(price(model, ['housing', 'back glass', 'charge port']), 320, model)
+    assert.equal(price(model, ['housing', 'back glass', 'charge port']), 330, model)
     for (const isPremium of [false, true]) {
       for (const service of ['back glass', 'housing']) {
         assert.equal(calculateRepairPrice({
