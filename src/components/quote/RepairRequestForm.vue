@@ -1,5 +1,5 @@
 <template>
-	<form class="flex flex-col gap-3" @submit.prevent="submit" :aria-busy="submitting" novalidate>
+	<form class="flex flex-col" @submit.prevent="submit" :aria-busy="submitting" novalidate>
 		<div class="flex flex-col gap-2 text-center">
 			<p class="tech-eyebrow">Submit your repair details</p>
 			<input
@@ -29,7 +29,7 @@
 		</div>
 
 		<button
-			class="tech-button disabled:opacity-60 disabled:cursor-wait"
+			class="tech-button mt-3 disabled:opacity-60 disabled:cursor-wait"
 			type="submit"
 			:disabled="submitting"
 		>
@@ -38,26 +38,26 @@
 		<p
 			v-if="status"
 			role="status"
-			class="text-sm text-center"
+			class="mt-3 text-sm text-center"
 			:class="status.failure ? 'text-red-200' : 'tech-muted'"
 		>
 			{{ status.message }}
 		</p>
-		<template v-if="whatsappUrl && !submitting">
+		<QuoteReveal :open="Boolean(whatsappUrl) && !submitting">
 			<a
 				:href="whatsappUrl"
 				target="_blank"
 				rel="noopener noreferrer"
-				class="tech-button secondary text-center"
+				class="tech-button secondary mt-3 w-full text-center"
 				@click="trackContact('whatsapp')"
 			>
 				Send this estimate via WhatsApp
 			</a>
-			<p class="tech-soft text-xs text-center">
+			<p class="tech-soft mt-3 text-xs text-center">
 				Your model, repairs, parts quality and estimate will be filled in. Review the
 				message before sending.
 			</p>
-		</template>
+		</QuoteReveal>
 	</form>
 </template>
 
@@ -72,6 +72,7 @@ import { sendRepairRequest } from '@/api/repairRequests.js'
 import { business } from '@/data/business.js'
 import { trackQuoteSuccess, trackContact } from '@/utils/analytics.js'
 import { buildRepairRequest, getRepairWhatsAppUrl } from '@/utils/repairQuote.js'
+import QuoteReveal from './QuoteReveal.vue'
 
 const { quote } = defineProps({ quote: { type: Object, required: true } })
 const submitting = defineModel('submitting', { type: Boolean, required: true })

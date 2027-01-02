@@ -119,6 +119,18 @@ test('home page presents the calculator before contact and replaces the empty ze
 	assert.ok(html.includes('12-month repair warranty'))
 })
 
+test('the calculator initially shows Budget quality on the screen and battery buttons', async () => {
+	for (const path of ['/', '/repair-prices/']) {
+		const html = await htmlFor({ path })
+		const buttons = html.matchAll(/<button[^>]*data-service="([^"]+)"[^>]*>(.*?)<\/button>/gs)
+		const labels = Object.fromEntries(
+			Array.from(buttons, ([, service, label]) => [service, label.replace(/<[^>]*>/g, '')]),
+		)
+		assert.match(labels.screen, /Screen\s*\(LCD\)/, path)
+		assert.match(labels.battery, /Battery\s*\(STANDARD\)/, path)
+	}
+})
+
 test('calculator fallback stays readable without JavaScript and hydrates as text', async () => {
 	for (const page of pages.filter(
 		({ name, key }) => name === 'home' || name === 'prices' || key,

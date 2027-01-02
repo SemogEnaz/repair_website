@@ -11,36 +11,42 @@
 		<noscript>{{ fallbackMessage }}</noscript>
 
 		<div class="mx-auto flex max-w-xl flex-col gap-3">
-			<fieldset :disabled="isSubmitting" class="min-w-0 flex flex-col gap-3">
+			<fieldset :disabled="isSubmitting" class="min-w-0 flex flex-col">
 				<ModelPicker
 					:model-value="quote.model"
 					:preset-service="presetService"
 					@update:model-value="chooseModel"
 				/>
+				<ServicePicker
+					v-if="showRepairs"
+					class="mt-3"
+					:quote="quote"
+					@toggle="chooseService"
+				/>
+				<QuoteReveal :open="Boolean(parts)">
+					<PartsComparison v-model="quote.isPremium" :parts="parts" />
+				</QuoteReveal>
 				<template v-if="showRepairs">
-					<ServicePicker :quote="quote" @toggle="chooseService" />
-					<PartsComparison v-if="parts" v-model="quote.isPremium" :parts="parts" />
-					<PriceDisplay :quote="quote" />
-					<p class="tech-muted text-center text-xs">
+					<PriceDisplay class="mt-3" :quote="quote" />
+					<p class="tech-muted mt-3 text-center text-xs">
 						Genuine screens &amp; batteries on request
 					</p>
+					<QuoteReveal :open="quote.services.length > 0">
+						<p class="mt-3 text-center text-balance text-sm sm:text-base">
+							<span class="whitespace-nowrap">iPhone {{ quote.model }}</span>
+							<template v-for="(service, index) in quote.services" :key="service">
+								{{ index === 0 ? ' · ' : ' + '
+								}}<span class="whitespace-nowrap">{{ serviceLabel(service) }}</span>
+							</template>
+							<span v-if="parts" class="whitespace-nowrap">
+								· {{ getPartsQualityLabel(quote) }} parts</span
+							>
+						</p>
+					</QuoteReveal>
 				</template>
 			</fieldset>
 
 			<template v-if="showRepairs">
-				<p
-					v-if="quote.services.length"
-					class="text-center text-balance text-sm sm:text-base"
-				>
-					<span class="whitespace-nowrap">iPhone {{ quote.model }}</span>
-					<template v-for="(service, index) in quote.services" :key="service">
-						{{ index === 0 ? ' · ' : ' + '
-						}}<span class="whitespace-nowrap">{{ serviceLabel(service) }}</span>
-					</template>
-					<span v-if="parts" class="whitespace-nowrap">
-						· {{ getPartsQualityLabel(quote) }} parts</span
-					>
-				</p>
 				<RepairRequestForm
 					v-model:submitting="isSubmitting"
 					:quote="quote"
@@ -71,6 +77,7 @@ import ModelPicker from './ModelPicker.vue'
 import PartsComparison from './PartsComparison.vue'
 import PriceDisplay from './PriceDisplay.vue'
 import QuoteAlert from './QuoteAlert.vue'
+import QuoteReveal from './QuoteReveal.vue'
 import RepairRequestForm from './RepairRequestForm.vue'
 import ServicePicker from './ServicePicker.vue'
 

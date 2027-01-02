@@ -6,14 +6,17 @@
 			<span class="sr-only" role="status"
 				>Estimated total ${{ finalPrice }}, {{ formattedTime }}</span
 			>
-			<p aria-hidden="true" class="rolling-price text-center font-bold text-3xl sm:text-4xl">
+			<p
+				aria-hidden="true"
+				class="rolling-price flex min-h-10 items-center font-bold text-3xl sm:text-4xl"
+			>
 				${{ animatedPrice }}
 			</p>
 			<p aria-hidden="true" class="tech-muted text-sm text-center">
 				About {{ formattedTime }}
 			</p>
 		</template>
-		<p v-else class="tech-muted text-sm text-center">
+		<p v-else class="tech-muted flex min-h-10 items-center text-sm text-center">
 			Select your model and repair to see an estimate.
 		</p>
 	</div>

@@ -1,8 +1,5 @@
 <template>
-	<div
-		class="service-grid grid w-full grid-cols-12 gap-2"
-		:class="{ 'supports-diagnostics': features.diagnostics }"
-	>
+	<div class="service-grid grid w-full grid-cols-12 gap-2">
 		<button
 			v-for="service in available"
 			:key="service"
@@ -12,28 +9,15 @@
 			:aria-pressed="quote.services.includes(service)"
 			@click="$emit('toggle', service)"
 		>
-			<span
-				class="service-label"
-				:class="{ 'has-premium-feature': service === 'battery' && showDiagnostics }"
-			>
+			<span class="service-label">
 				<span>{{ serviceLabel(service) }}</span>
 				<span
-					v-if="service === 'screen'"
-					class="screen-tag"
-					:class="{ oled: screenTag === '(OLED)', empty: !screenTag }"
+					v-for="(tag, tier) in qualityTags[service]"
+					:key="tier"
+					class="quality-tag"
+					:aria-hidden="!tag || tier !== selectedTier"
 				>
-					<Transition name="fade" mode="out-in">
-						<span v-if="screenTag" :key="screenTag">{{ screenTag }}</span>
-					</Transition>
-				</span>
-				<span
-					v-if="service === 'battery' && features.diagnostics"
-					class="premium-feature"
-					:aria-hidden="!showDiagnostics"
-				>
-					<span class="premium-feature-clip">
-						<span class="premium-feature-text">(DIAGNOSABLE)</span>
-					</span>
+					<span>{{ tag }}</span>
 				</span>
 			</span>
 		</button>
@@ -49,11 +33,13 @@ const { quote } = defineProps({ quote: { type: Object, required: true } })
 defineEmits(['toggle'])
 
 const available = computed(() => getAvailableRepairServices(quote.model))
-const features = computed(() => premiumFeatures(quote.model))
-const showDiagnostics = computed(() => quote.isPremium && features.value.diagnostics)
-const screenTag = computed(() => {
-	if (!quote.isPremium) return '(LCD)'
-	return features.value.oled ? '(OLED)' : ''
+const selectedTier = computed(() => (quote.isPremium ? 'premium' : 'budget'))
+const qualityTags = computed(() => {
+	const { oled, diagnostics } = premiumFeatures(quote.model)
+	return {
+		screen: { budget: '(LCD)', premium: oled ? '(OLED)' : '' },
+		battery: { budget: '(STANDARD)', premium: diagnostics ? '(DIAGNOSABLE)' : '' },
+	}
 })
 </script>
 
@@ -72,100 +58,60 @@ const screenTag = computed(() => {
 }
 /* Reserve the space in both tiers so the buttons stay still during an upgrade. */
 @container (width < 18rem) {
-	.supports-diagnostics [data-service='screen'] {
+	[data-service='screen'] {
 		grid-column: span 5;
 	}
-	.supports-diagnostics [data-service='battery'] {
+	[data-service='battery'] {
 		grid-column: span 7;
 	}
 }
 @container (width < 15.5rem) {
-	.supports-diagnostics [data-service='screen'],
-	.supports-diagnostics [data-service='battery'] {
+	[data-service='screen'],
+	[data-service='battery'] {
 		grid-column: 1 / -1;
 	}
 }
-.fade-enter-active,
-.fade-leave-active {
-	transition: opacity 0.2s;
-}
-.fade-enter-from,
-.fade-leave-to {
-	opacity: 0;
-}
 
 .service-label {
-	--indicator-gap: 0.35rem;
 	display: inline-flex;
 	align-items: baseline;
 	justify-content: center;
 	white-space: nowrap;
 }
 
-/* The centred inline group moves Screen as the tag grows or shrinks. */
-.screen-tag {
-	display: inline-flex;
-	justify-content: flex-start;
-	width: 3.3em;
-	margin-left: var(--indicator-gap);
+/* Let the tag's natural width centre the pair, even while switching tiers. */
+.quality-tag {
+	display: inline-grid;
+	grid-template-columns: 1fr;
+	margin-left: 0.35rem;
 	font-size: 0.75em;
 	font-weight: 400;
-	opacity: 0.65;
-	white-space: nowrap;
-	transition:
-		width 400ms ease-in-out,
-		margin 400ms ease-in-out;
+	opacity: 0.8;
 }
-.screen-tag.oled {
-	width: 4.2em;
-}
-.screen-tag.empty {
-	width: 0;
-	margin-left: 0;
-}
-
-.premium-feature {
-	display: inline-grid;
-	grid-template-columns: 0fr;
+[data-service='battery'] .quality-tag {
 	font-size: 0.72em;
-	font-weight: 400;
-	transition: grid-template-columns 450ms ease 250ms;
 }
-
-.premium-feature-clip {
+.quality-tag > span {
 	min-width: 0;
-	overflow: hidden;
+	overflow: clip;
 }
-
-.premium-feature-text {
-	display: block;
-	padding-left: var(--indicator-gap);
+.quality-tag[aria-hidden='true'] {
+	grid-template-columns: 0fr;
+	margin-left: 0;
 	opacity: 0;
-	transform: translateY(0.65em);
-	white-space: nowrap;
-	transition:
-		opacity 250ms ease,
-		transform 250ms ease;
+	transform: translateY(0.45em);
 }
 
-.has-premium-feature .premium-feature {
-	grid-template-columns: 1fr;
-	transition-delay: 0ms;
-}
-
-.has-premium-feature .premium-feature-text {
-	opacity: 0.9;
-	transform: translateY(0);
-	transition-duration: 350ms;
-	transition-delay: 450ms;
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.screen-tag,
-	.screen-tag > span,
-	.premium-feature,
-	.premium-feature-text {
-		transition: none;
+@media (prefers-reduced-motion: no-preference) {
+	.quality-tag {
+		transition:
+			grid-template-columns 280ms ease-in-out 80ms,
+			margin-left 280ms ease-in-out 80ms,
+			opacity 180ms ease 240ms,
+			transform 180ms ease 240ms;
+	}
+	.quality-tag[aria-hidden='true'] {
+		transition-delay: 80ms, 80ms, 0ms, 0ms;
 	}
 }
 
